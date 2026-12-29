@@ -1,0 +1,131 @@
+/* ==========================================================================
+   CUSTOM SIGNATURE "ME" PRELOADER — ZERO-FADE APERTURE SHUTTER EXIT
+   ========================================================================== */
+
+.me-preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+.me-preloader--exiting {
+  pointer-events: none;
+}
+
+/* Split obsidian architectural shutters — part upward & downward from the center */
+.me-preloader__shutter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background: #010205;
+  z-index: 0;
+  will-change: transform;
+  transition: transform 740ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.me-preloader__shutter--top {
+  top: 0;
+  border-bottom: 1px solid transparent;
+}
+
+.me-preloader__shutter--bot {
+  bottom: 0;
+  border-top: 1px solid transparent;
+}
+
+.me-preloader--exiting .me-preloader__shutter--top {
+  transform: translateY(-102%);
+  border-bottom-color: rgba(0, 224, 255, 0.55);
+  box-shadow: 0 4px 24px rgba(0, 212, 255, 0.35);
+}
+
+.me-preloader--exiting .me-preloader__shutter--bot {
+  transform: translateY(102%);
+  border-top-color: rgba(255, 146, 48, 0.5);
+  box-shadow: 0 -4px 24px rgba(255, 132, 32, 0.3);
+}
+
+.me-preloader__nebula {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 36% 28% at 40% 52%, rgba(0, 148, 255, 0.14) 0%, transparent 72%),
+    radial-gradient(ellipse 28% 22% at 62% 54%, rgba(255, 118, 28, 0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 70% at 50% 50%, rgba(4, 14, 34, 0.38) 0%, transparent 82%);
+  clip-path: inset(0% 0% 0% 0%);
+  transition: clip-path 680ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.me-preloader--illuminated .me-preloader__nebula {
+  background:
+    radial-gradient(ellipse 44% 34% at 44% 52%, rgba(0, 184, 255, 0.22) 0%, transparent 72%),
+    radial-gradient(ellipse 34% 26% at 60% 52%, rgba(255, 136, 38, 0.14) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 70% at 50% 50%, rgba(6, 18, 42, 0.44) 0%, transparent 82%);
+}
+
+.me-preloader--exiting .me-preloader__nebula {
+  clip-path: inset(50% 0% 50% 0%);
+}
+
+.me-preloader__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  clip-path: inset(0% 0% 0% 0%);
+  transition: clip-path 680ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.me-preloader--exiting .me-preloader__canvas {
+  clip-path: inset(50% 0% 50% 0%);
+}
+
+.me-preloader__stage {
+  position: relative;
+  z-index: 2;
+  width: min(760px, 84vw);
+  display: grid;
+  place-items: center;
+  clip-path: inset(-30% -20% -30% -20%);
+  transition:
+    transform 680ms cubic-bezier(0.76, 0, 0.24, 1),
+    clip-path 560ms cubic-bezier(0.76, 0, 0.24, 1),
+    filter 420ms ease;
+}
+
+.me-preloader--illuminated .me-preloader__stage {
+  transform: scale(1.03);
+  filter: drop-shadow(0 0 28px rgba(0, 214, 255, 0.42)) drop-shadow(0 0 18px rgba(255, 132, 34, 0.26));
+}
+
+/* Signature snaps cleanly into the center crystal cube via scale + horizontal iris collapse (zero opacity fade) */
+.me-preloader--exiting .me-preloader__stage {
+  transform: scale(0.32);
+  clip-path: inset(50% 10% 50% 10%);
+}
+
+.me-preloader__svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .me-preloader__shutter,
+  .me-preloader__nebula,
+  .me-preloader__canvas,
+  .me-preloader__stage {
+    transition-duration: 180ms;
+  }
+}

@@ -1,0 +1,453 @@
+/* ==========================================================================
+   CORRIDOR KINETIC TYPOGRAPHY NARRATIVE (5 Distinct Scroll Choreographies)
+   ========================================================================== */
+
+.corridor-story {
+  position: fixed;
+  inset: 0;
+  z-index: 16;
+  pointer-events: none;
+  perspective: 1200px;
+  visibility: hidden;
+  opacity: 0;
+  user-select: none;
+  font-family: var(--font);
+}
+
+.cs-beat {
+  position: absolute;
+  top: 44%;
+  margin-top: -86px;
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  visibility: hidden;
+  transform-style: preserve-3d;
+  will-change: transform, opacity;
+}
+
+.cs-beat--left {
+  left: clamp(36px, 5.2vw, 92px);
+  width: min(580px, 45vw);
+  align-items: flex-start;
+  text-align: left;
+  transform-origin: left center;
+}
+
+.cs-beat--right {
+  right: clamp(36px, 5.2vw, 92px);
+  width: min(580px, 45vw);
+  align-items: flex-end;
+  text-align: right;
+  transform-origin: right center;
+}
+
+.cs-beat--center {
+  left: 50%;
+  top: 24%;
+  margin-top: 0;
+  width: min(980px, 88vw);
+  align-items: center;
+  text-align: center;
+  transform-origin: center center;
+}
+
+.cs-cyan {
+  font-style: normal;
+  color: #46eeff;
+  text-shadow:
+    0 0 18px rgba(0, 224, 255, 0.55),
+    0 4px 20px rgba(0, 0, 0, 0.9);
+}
+
+.cs-amber {
+  font-style: normal;
+  color: #ff9c38;
+  text-shadow:
+    0 0 18px rgba(255, 138, 32, 0.6),
+    0 4px 20px rgba(0, 0, 0, 0.9);
+}
+
+/* ==========================================================================
+   BEAT 1: LIVE SCROLL TYPEWRITER + LASER CARET
+   ========================================================================== */
+.cs-b1__text {
+  margin: 0;
+  font-family: var(--font);
+  font-size: clamp(22px, 2.35vw, 36px);
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: #f4f9ff;
+  text-shadow:
+    0 2px 18px rgba(0, 0, 0, 0.95),
+    0 0 24px rgba(0, 180, 255, 0.22);
+}
+
+.cs-b1__acc {
+  color: #46eeff;
+  text-shadow:
+    0 0 20px rgba(0, 228, 255, 0.62),
+    0 4px 20px rgba(0, 0, 0, 0.95);
+}
+
+.cs-b1__caret {
+  display: inline-block;
+  width: 3px;
+  height: 0.95em;
+  margin-left: 5px;
+  vertical-align: -0.1em;
+  background: #46eeff;
+  box-shadow:
+    0 0 10px #46eeff,
+    0 0 22px rgba(0, 224, 255, 0.85);
+  animation: csCaretPulse 0.72s steps(2, start) infinite;
+}
+
+@keyframes csCaretPulse {
+
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* ==========================================================================
+   BEAT 2: APPLE MACBOOK KEYNOTE 3D SPRING POP-UP
+   ========================================================================== */
+.cs-b2 {
+  gap: 10px;
+}
+
+.cs-b2__line {
+  font-family: var(--font);
+  font-size: clamp(26px, 2.95vw, 46px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #ffffff;
+  transform-origin: right center;
+  will-change: transform, opacity, filter;
+  text-shadow:
+    0 8px 30px rgba(0, 0, 0, 0.95),
+    0 0 22px rgba(140, 220, 255, 0.18);
+}
+
+/* ==========================================================================
+   BEAT 3: KINETIC SPLIT-MASK CINEMA REVEAL + HAIRLINE SLICE
+   ========================================================================== */
+.cs-b3 {
+  gap: 12px;
+}
+
+.cs-b3__mask {
+  overflow: hidden;
+  padding: 2px 0;
+}
+
+.cs-b3__line {
+  display: block;
+  font-family: var(--font);
+  font-size: clamp(25px, 2.75vw, 44px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #f5fbff;
+  will-change: transform, opacity;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.95);
+}
+
+.cs-b3__bar {
+  display: block;
+  width: min(440px, 38vw);
+  height: 2px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #3ce8ff 0%, #ffffff 48%, #ff9224 100%);
+  box-shadow:
+    0 0 12px rgba(0, 224, 255, 0.7),
+    0 0 16px rgba(255, 138, 32, 0.45);
+  will-change: transform, opacity;
+}
+
+/* ==========================================================================
+   BEAT 4: CYBER GLYPH SCRAMBLE-DECODE + TRACKING SNAP
+   ========================================================================== */
+.cs-b4 {
+  gap: 10px;
+}
+
+.cs-b4__l1 {
+  font-family: var(--font);
+  font-size: clamp(16px, 1.5vw, 22px);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(196, 232, 255, 0.88);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.95);
+}
+
+.cs-b4__l2 {
+  font-family: var(--font);
+  font-size: clamp(24px, 2.6vw, 40px);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #ffffff;
+  text-shadow: 0 6px 26px rgba(0, 0, 0, 0.95);
+}
+
+.cs-b4__acc {
+  color: #ff9c38;
+  text-shadow:
+    0 0 22px rgba(255, 140, 32, 0.65),
+    0 4px 22px rgba(0, 0, 0, 0.95);
+}
+
+/* ==========================================================================
+   BEAT 5: CENTERED 3D SPATIAL CASCADE FINALE
+   ========================================================================== */
+.cs-b5 {
+  gap: 10px;
+}
+
+.cs-b5__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 14px;
+  perspective: 900px;
+}
+
+.cs-b5__tag {
+  display: inline-block;
+  font-family: var(--font);
+  font-size: clamp(13px, 1.15vw, 17px);
+  font-weight: 700;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  color: #46eeff;
+  text-shadow: 0 0 14px rgba(0, 224, 255, 0.7);
+  will-change: transform, opacity, filter;
+}
+
+.cs-b5__chunk {
+  display: inline-block;
+  font-family: var(--font);
+  font-size: clamp(26px, 2.95vw, 46px);
+  font-weight: 800;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #f7fbff;
+  will-change: transform, opacity, filter;
+  text-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.96),
+    0 0 20px rgba(0, 180, 255, 0.2);
+}
+
+.cs-b5__chunk--finale {
+  background: linear-gradient(95deg, #5ef2ff 0%, #ffffff 48%, #ffa03d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 0 16px rgba(0, 220, 255, 0.5)) drop-shadow(0 6px 22px rgba(0, 0, 0, 0.95));
+}
+
+@media (max-width: 820px) {
+
+  .cs-beat,
+  .cs-beat--left,
+  .cs-beat--right {
+    left: 5vw !important;
+    right: 5vw !important;
+    top: 52% !important;
+    width: 90vw !important;
+    max-width: 90vw !important;
+    margin-left: 0 !important;
+    align-items: center !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Beat 5 uses inline translate3d(-50%, ...) so it MUST stay anchored at left: 50% */
+  .cs-beat--center {
+    left: 50% !important;
+    right: auto !important;
+    top: 33% !important;
+    width: 90vw !important;
+    max-width: 90vw !important;
+    margin-left: 0 !important;
+    align-items: center !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+  }
+
+  .cs-b2__line,
+  .cs-b3__bar,
+  .cs-lap1__bar {
+    transform-origin: center center;
+  }
+
+  .cs-b1__text,
+  .cs-b2__line,
+  .cs-b3__line,
+  .cs-b4__l2,
+  .cs-b5__chunk,
+  .cs-lap1__line,
+  .cs-lap2__line,
+  .cs-vr__line {
+    font-size: clamp(16px, 4.5vw, 22px) !important;
+    line-height: 1.24 !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    word-break: normal !important;
+    overflow-wrap: break-word !important;
+  }
+
+  .cs-b4__l1,
+  .cs-b5__tag {
+    font-size: clamp(10.5px, 3vw, 13px) !important;
+    letter-spacing: 0.14em !important;
+  }
+}
+
+/* ==========================================================================
+   LAPTOP HALL APPROACH KINETIC OVERLAY (2 Beats before entering MacBook)
+   ========================================================================== */
+.portal-hud--bottom-only {
+  justify-content: flex-end;
+}
+
+.cs-lap1 {
+  gap: 12px;
+}
+
+.cs-lap1__mask {
+  overflow: hidden;
+  padding: 2px 0;
+}
+
+.cs-lap1__line {
+  display: block;
+  font-family: var(--font);
+  font-size: clamp(26px, 2.9vw, 46px);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #f6fbff;
+  will-change: transform, opacity;
+  text-shadow: 0 8px 28px rgba(0, 0, 0, 0.95);
+}
+
+.cs-lap1__bar {
+  display: block;
+  width: min(380px, 34vw);
+  height: 2px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #3ce8ff 0%, #ffffff 50%, #ff9224 100%);
+  box-shadow:
+    0 0 12px rgba(0, 224, 255, 0.72),
+    0 0 16px rgba(255, 138, 32, 0.45);
+  will-change: transform, opacity;
+}
+
+.cs-lap2 {
+  width: min(460px, 34vw);
+  gap: 8px;
+}
+
+.cs-lap2__line {
+  font-family: var(--font);
+  font-size: clamp(20px, 2.2vw, 34px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #ffffff;
+  transform-origin: right center;
+  will-change: transform, opacity, filter;
+  text-shadow:
+    0 8px 30px rgba(0, 0, 0, 0.96),
+    0 0 22px rgba(120, 215, 255, 0.22);
+}
+
+@media (max-width: 820px) {
+  .cs-lap1__bar,
+  .cs-lap2__line {
+    transform-origin: center center;
+  }
+}
+
+/* ==========================================================================
+   VR ROTUNDA KINETIC INVITATION (Upper-Left, Framing Oculus Quest 2)
+   ========================================================================== */
+.cs-vr {
+  position: absolute;
+  left: clamp(36px, 4.6vw, 76px);
+  top: clamp(36px, 6vh, 72px);
+  width: min(560px, 46vw);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform-origin: left top;
+  will-change: transform, opacity;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.cs-vr__mask {
+  overflow: hidden;
+  padding: 2px 0;
+}
+
+.cs-vr__title {
+  display: block;
+  font-family: var(--font);
+  font-size: clamp(30px, 3.2vw, 50px);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  will-change: transform, opacity;
+  text-shadow: 0 8px 28px rgba(0, 0, 0, 0.85);
+}
+
+.cs-vr__bar {
+  display: block;
+  width: min(320px, 30vw);
+  height: 2px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #1ce6ff 0%, #ffffff 52%, #ff8a24 100%);
+  will-change: transform, opacity;
+}
+
+.cs-vr__sub {
+  margin: 2px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cs-vr__sub-line {
+  display: block;
+  font-family: var(--font);
+  font-size: clamp(16px, 1.45vw, 22px);
+  font-weight: 600;
+  line-height: 1.38;
+  letter-spacing: -0.01em;
+  color: rgba(232, 242, 252, 0.92);
+  will-change: transform, opacity, filter;
+  text-shadow: 0 4px 18px rgba(0, 0, 0, 0.92);
+}

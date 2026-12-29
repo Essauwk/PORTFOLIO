@@ -1,0 +1,42 @@
+:root {
+  --bg: #00030a;
+  --cyan: #00f0ff;
+  --cyan-soft: #7df9ff;
+  --orange: #ffb21f;
+  --ember: #ff6a00;
+  --text: #ffffff;
+  --text-dim: rgba(255, 255, 255, 0.72);
+  --menu: #eef5fb;
+  --track: #3a3f45;
+
+  /* Responsive reference units:
+     --ux scales horizontally with viewport width,
+     --uy scales vertically with viewport height,
+     --u  scales proportionally (aspect-fit) for typography, buttons & cube */
+  --ux: calc(100vw / 1672);
+  --uy: calc(100vh / 941);
+  --u: min(var(--ux), var(--uy));
+
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --t-fast: 160ms;
+
+  --glow-cyan:
+    0 0 8px rgba(0, 240, 255, 0.55),
+    0 0 28px rgba(0, 240, 255, 0.35),
+    0 0 70px rgba(0, 240, 255, 0.2);
+  --glow-cyan-hi:
+    0 0 10px rgba(0, 240, 255, 0.8),
+    0 0 36px rgba(0, 240, 255, 0.5),
+    0 0 90px rgba(0, 240, 255, 0.3);
+  --glow-orange: 0 0 6px rgba(255, 178, 31, 0.8), 0 0 18px rgba(255, 140, 20, 0.45);
+
+  --font: 'Inter Variable', 'Inter', system-ui, sans-serif;
+}
+
+@media (max-width: 699px) and (orientation: portrait) {
+  :root {
+    --u: calc(100vw / 390);
+    --ux: var(--u);
+    --uy: var(--u);
+  }
+}

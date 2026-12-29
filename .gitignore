@@ -1,0 +1,18 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vercel/
+
+# Archived unused source & reference assets (kept locally only)
+unused/
+
+# Environment & local secrets
+.env
+.env.local
+.env.*.local
+
+# Logs & OS junk
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

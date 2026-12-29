@@ -1,0 +1,729 @@
+/* ==========================================================================
+   THE FINAL CONNECTION — Editorial Closing Contact Experience
+   Dotted world map, flowing cyan-to-amber light trails, crafted contact form
+   ========================================================================== */
+
+.contact-ed {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  background: #03060c;
+  color: #f4f7fb;
+  font-family: var(--font);
+  overflow: hidden;
+  user-select: none;
+}
+
+.contact-ed__bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 46% 36% at 14% 86%, rgba(28, 230, 255, 0.14) 0%, transparent 66%),
+    radial-gradient(ellipse 48% 36% at 88% 82%, rgba(255, 138, 36, 0.14) 0%, transparent 66%),
+    radial-gradient(ellipse 56% 48% at 54% 40%, rgba(16, 30, 52, 0.34) 0%, transparent 72%),
+    linear-gradient(180deg, #03060c 0%, #050a14 68%, #020408 100%);
+}
+
+.contact-ed__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.contact-ed__trail {
+  stroke-dasharray: 2200;
+  stroke-dashoffset: 0;
+  animation: ctTrailBreath 9s ease-in-out infinite alternate;
+}
+
+.contact-ed__trail--2 {
+  animation-duration: 12s;
+}
+
+@keyframes ctTrailBreath {
+  0% { opacity: 0.72; }
+  100% { opacity: 1; }
+}
+
+.contact-ed__floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 17%;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 8, 16, 0) 0%,
+    rgba(4, 8, 16, 0.85) 36%,
+    #020408 100%
+  );
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.contact-ed__shell {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  padding: clamp(28px, 4vh, 52px) clamp(38px, 4.8vw, 84px) clamp(18px, 2.2vh, 26px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* ==========================================================================
+   MAIN ASYMMETRICAL 2-COLUMN EDITORIAL LAYOUT
+   ========================================================================== */
+.contact-ed__main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(420px, 1.05fr) minmax(420px, 0.92fr);
+  align-items: center;
+  gap: clamp(36px, 5vw, 96px);
+  min-height: 0;
+}
+
+/* LEFT SIDE — Personal Introduction */
+.contact-ed__left {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2.2vh, 26px);
+}
+
+.contact-ed__eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  color: rgba(206, 220, 236, 0.78);
+}
+
+.contact-ed__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff9c38;
+  box-shadow: 0 0 10px rgba(255, 152, 48, 0.85);
+}
+
+.contact-ed__eyebrow-line {
+  width: 110px;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(28, 230, 255, 0.72), transparent);
+}
+
+.contact-ed__title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+}
+
+.contact-ed__title-w {
+  font-size: clamp(42px, 4.2vw, 64px);
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.contact-ed__title-accent {
+  font-size: clamp(42px, 4.2vw, 64px);
+  font-weight: 800;
+  white-space: nowrap;
+  background: linear-gradient(95deg, #1ce6ff 0%, #6ce8c8 44%, #ff9c30 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.contact-ed__intro {
+  margin: 0;
+  padding-left: 16px;
+  border-left: 2px solid transparent;
+  border-image: linear-gradient(180deg, #1ce6ff 0%, #ff9c30 100%) 1;
+  font-size: clamp(14.5px, 1.1vw, 16.5px);
+  line-height: 1.62;
+  color: rgba(214, 226, 240, 0.82);
+  max-width: 500px;
+}
+
+/* Horizontal Contact Info Strip */
+.contact-ed__info {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.contact-ed__info-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  transition: transform 180ms ease;
+}
+
+.contact-ed__info-item:hover {
+  transform: translateY(-1px);
+}
+
+.contact-ed__info-ic {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: rgba(10, 17, 28, 0.88);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.contact-ed__info-ic svg {
+  width: 17px;
+  height: 17px;
+}
+
+.contact-ed__info-ic--c {
+  border: 1px solid rgba(28, 230, 255, 0.34);
+  color: #1ce6ff;
+}
+
+.contact-ed__info-ic--a {
+  border: 1px solid rgba(255, 152, 48, 0.38);
+  color: #ff9c38;
+}
+
+.contact-ed__info-k {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(176, 194, 214, 0.68);
+}
+
+.contact-ed__info-v {
+  display: block;
+  margin-top: 2px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #f4f8fc;
+  white-space: nowrap;
+}
+
+.contact-ed__info-sep {
+  width: 1px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* Social Links Row */
+.contact-ed__socials-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.contact-ed__find-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: rgba(182, 198, 218, 0.66);
+}
+
+.contact-ed__find-line {
+  width: 34px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.contact-ed__socials {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.contact-ed__socials a {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(12, 18, 28, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e6eff8;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.contact-ed__socials a svg {
+  width: 16px;
+  height: 16px;
+}
+
+.contact-ed__socials a:hover {
+  transform: translateY(-2px);
+  border-color: #1ce6ff;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   RIGHT SIDE — CRAFTED CONTACT FORM CARD
+   ========================================================================== */
+.contact-ed__form {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  justify-self: end;
+  padding: clamp(24px, 3vh, 34px) clamp(24px, 2.8vw, 36px);
+  border-radius: 18px;
+  border: 1.2px solid transparent;
+  background-image:
+    linear-gradient(155deg, rgba(10, 16, 26, 0.92) 0%, rgba(7, 11, 18, 0.96) 100%),
+    linear-gradient(135deg, rgba(28, 230, 255, 0.65) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 152, 48, 0.65) 100%);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-shadow:
+    0 28px 64px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(14px, 1.8vh, 20px);
+}
+
+.contact-ed__form-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.contact-ed__avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgba(230, 240, 250, 0.9);
+}
+
+.contact-ed__avail-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2ee67a;
+  box-shadow: 0 0 10px rgba(46, 230, 122, 0.8);
+}
+
+.contact-ed__plane {
+  width: 96px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.contact-ed__field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.contact-ed__label {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: rgba(190, 206, 224, 0.76);
+}
+
+.contact-ed__input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  height: 46px;
+  border-radius: 10px;
+  background: rgba(5, 9, 16, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  transition: border-color 200ms ease, box-shadow 200ms ease, background 200ms ease;
+}
+
+.contact-ed__input-wrap--area {
+  height: auto;
+  align-items: flex-start;
+  padding: 12px 14px;
+}
+
+.contact-ed__input-wrap:focus-within {
+  border-color: rgba(28, 230, 255, 0.65);
+  background: rgba(7, 13, 24, 0.92);
+  box-shadow: 0 0 0 3px rgba(28, 230, 255, 0.1);
+}
+
+.contact-ed__field-ic {
+  display: inline-flex;
+  align-items: center;
+  padding-right: 11px;
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+  color: #1ce6ff;
+  flex-shrink: 0;
+}
+
+.contact-ed__input-wrap--area .contact-ed__field-ic {
+  margin-top: 2px;
+}
+
+.contact-ed__field-ic svg {
+  width: 15px;
+  height: 15px;
+}
+
+.contact-ed__input-wrap input,
+.contact-ed__input-wrap textarea {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  color: #ffffff;
+  font-family: var(--font);
+  font-size: 13.5px;
+  line-height: 1.5;
+  user-select: text;
+}
+
+.contact-ed__input-wrap textarea {
+  resize: vertical;
+  min-height: 86px;
+}
+
+.contact-ed__input-wrap input::placeholder,
+.contact-ed__input-wrap textarea::placeholder {
+  color: rgba(164, 182, 204, 0.52);
+}
+
+.contact-ed__msg {
+  margin: -4px 0 0;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.contact-ed__msg--err { color: #ff7b7b; }
+.contact-ed__msg--ok { color: #36e896; }
+
+/* Distinctive Cyan-to-Amber Send Message CTA with Magnetic Hover */
+.contact-ed__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 50px;
+  margin-top: 4px;
+  border-radius: 11px;
+  background: linear-gradient(95deg, #1ce6ff 0%, #5ce0c8 44%, #ff9c28 100%);
+  color: #04080f;
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(28, 230, 255, 0.16), 0 12px 30px rgba(255, 156, 40, 0.16);
+  transition: transform 140ms ease-out, box-shadow 200ms ease, filter 200ms ease;
+}
+
+.contact-ed__submit svg {
+  width: 15px;
+  height: 12px;
+  transition: transform 180ms ease;
+}
+
+.contact-ed__submit:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 14px 36px rgba(28, 230, 255, 0.26), 0 14px 36px rgba(255, 156, 40, 0.26);
+}
+
+.contact-ed__submit:hover svg {
+  transform: translateX(4px);
+}
+
+/* ==========================================================================
+   MINIMAL EDITORIAL FOOTER
+   ========================================================================== */
+.contact-ed__footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 20px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.contact-ed__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.contact-ed__me {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.contact-ed__me span {
+  color: #1ce6ff;
+}
+
+.contact-ed__brand-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.contact-ed__copy {
+  font-size: 12.5px;
+  color: rgba(186, 202, 220, 0.68);
+}
+
+.contact-ed__top-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: rgba(214, 226, 240, 0.8);
+  transition: color 160ms ease;
+}
+
+.contact-ed__top-link svg {
+  width: 12px;
+  height: 9px;
+  transition: transform 160ms ease;
+}
+
+.contact-ed__top-link:hover {
+  color: #ffffff;
+}
+
+.contact-ed__top-link:hover svg {
+  transform: translateX(3px);
+}
+
+.contact-ed__mouse {
+  width: 15px;
+  height: 23px;
+  border-radius: 8px;
+  border: 1.4px solid #1ce6ff;
+  display: inline-flex;
+  justify-content: center;
+  padding-top: 4px;
+}
+
+.contact-ed__mouse i {
+  width: 2.5px;
+  height: 5px;
+  border-radius: 2px;
+  background: #1ce6ff;
+}
+
+.contact-ed__credit {
+  justify-self: end;
+  font-size: 12.5px;
+  color: rgba(186, 202, 220, 0.68);
+}
+
+.contact-ed__credit strong {
+  color: #1ce6ff;
+  font-weight: 600;
+}
+
+@media (max-width: 1120px) {
+  .contact-ed__shell {
+    padding: 22px 24px;
+    overflow-y: auto;
+  }
+
+  .contact-ed__main {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .contact-ed__form {
+    justify-self: stretch;
+    max-width: none;
+  }
+
+  .contact-ed__footer {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 12px;
+  }
+
+  .contact-ed__credit {
+    justify-self: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .contact-ed__shell {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 20px 16px 18px;
+    gap: 14px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .contact-ed__shell::-webkit-scrollbar {
+    display: none;
+  }
+
+  .contact-ed__main {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+
+  .contact-ed__left {
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .contact-ed__eyebrow {
+    justify-content: center;
+    font-size: 9.5px;
+    letter-spacing: 0.22em;
+  }
+
+  .contact-ed__eyebrow-line {
+    display: none;
+  }
+
+  .contact-ed__title {
+    font-size: clamp(26px, 7.4vw, 34px);
+    line-height: 1.06;
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .contact-ed__title-w,
+  .contact-ed__title-accent {
+    white-space: normal;
+    word-break: break-word;
+  }
+
+  .contact-ed__intro {
+    font-size: 12px;
+    line-height: 1.45;
+    padding-left: 0;
+    border-left: none;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  .contact-ed__info {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 8px;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(10, 16, 26, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    text-align: left;
+  }
+
+  .contact-ed__info-item:first-child {
+    grid-column: 1 / -1;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .contact-ed__info-sep {
+    display: none;
+  }
+
+  .contact-ed__info-ic {
+    width: 28px;
+    height: 28px;
+  }
+
+  .contact-ed__info-k {
+    font-size: 9px;
+  }
+
+  .contact-ed__info-v {
+    font-size: 11.5px;
+    word-break: break-word;
+  }
+
+  .contact-ed__socials-row {
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .contact-ed__find-line {
+    display: none;
+  }
+
+  .contact-ed__socials a {
+    width: 32px;
+    height: 32px;
+  }
+
+  .contact-ed__form {
+    padding: 14px 14px;
+    gap: 9px;
+  }
+
+  .contact-ed__field-wrap {
+    height: 38px;
+  }
+
+  .contact-ed__input,
+  .contact-ed__textarea {
+    font-size: 12.5px;
+  }
+
+  .contact-ed__textarea {
+    min-height: 62px;
+  }
+
+  .contact-ed__submit {
+    height: 42px;
+    font-size: 13.5px;
+  }
+
+  .contact-ed__footer {
+    padding-top: 12px;
+    gap: 8px;
+    text-align: center;
+  }
+
+  .contact-ed__brand {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .contact-ed__copy,
+  .contact-ed__credit {
+    font-size: 11px;
+  }
+}
