@@ -11,19 +11,29 @@ export const KEEP = Math.ceil(HOLD_FRAME) + 4;
 
 const url = (i: number) => `/frames/f_${String(i + 1).padStart(3, '0')}.webp`;
 
+function isMobileDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth <= 820;
+}
+
 export class FrameSequence {
   private bitmaps: (ImageBitmap | null)[] = new Array(FRAME_COUNT).fill(null);
   private loading = new Set<number>();
   private ctx: CanvasRenderingContext2D;
   private key = '';
+  private dim: number;
+  private mobile: boolean;
   public loadedCount = 0;
 
   constructor(readonly canvas: HTMLCanvasElement) {
-    canvas.width = 1080;
-    canvas.height = 1080;
+    this.mobile = isMobileDevice();
+    // On mobile/iOS Safari, 512x512 cuts decoded RGBA RAM by 4.5x (prevents WebKit OOM crash)
+    this.dim = this.mobile ? 512 : 1080;
+    canvas.width = this.dim;
+    canvas.height = this.dim;
     this.ctx = canvas.getContext('2d', { alpha: false })!;
     this.ctx.imageSmoothingEnabled = true;
-    this.ctx.imageSmoothingQuality = 'high';
+    this.ctx.imageSmoothingQuality = this.mobile ? 'medium' : 'high';
   }
 
   async loadFrame(i: number): Promise<void> {
@@ -32,7 +42,10 @@ export class FrameSequence {
     try {
       const res = await fetch(url(i), { cache: 'force-cache' });
       const blob = await res.blob();
-      const bmp = await createImageBitmap(blob, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+      const opts: ImageBitmapOptions = this.mobile
+        ? { resizeWidth: this.dim, resizeHeight: this.dim, resizeQuality: 'medium', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }
+        : { premultiplyAlpha: 'none', colorSpaceConversion: 'none' };
+      const bmp = await createImageBitmap(blob, opts);
       this.bitmaps[i] = bmp;
       this.loadedCount++;
       this.key = '';
@@ -54,20 +67,26 @@ export class FrameSequence {
 
   /** Load frames: loads initial scrub range first, then streams the rest in parallel workers. */
   async load(from: number, to: number, onProgress?: (done: number) => void, concurrency = 4): Promise<void> {
+    // On mobile, stride by 3 frames (~96 total instead of 287) -> 14x less RAM on iPhone Safari
+    const step = this.mobile ? 3 : 1;
     const queue: number[] = [];
-    for (let i = from; i < to; i++) {
+    for (let i = from; i < to; i += step) {
       if (!this.bitmaps[i]) queue.push(i);
+    }
+    if (this.mobile && to - 1 >= from && !this.bitmaps[to - 1] && !queue.includes(to - 1)) {
+      queue.push(to - 1);
     }
 
     let progress = 0;
     let idx = 0;
+    const totalNeeded = Math.max(1, queue.length);
 
     const worker = async () => {
       while (idx < queue.length) {
         const target = queue[idx++];
         await this.loadFrame(target);
         progress++;
-        onProgress?.(progress);
+        onProgress?.(Math.round((progress / totalNeeded) * (to - from)));
         // Yield a macrotask turn so requestAnimationFrame never starves while background frames decode
         if (target >= KEEP) {
           await new Promise<void>((r) => setTimeout(r, 0));
@@ -75,7 +94,7 @@ export class FrameSequence {
       }
     };
 
-    const workers = Array.from({ length: Math.min(concurrency, queue.length) }, () => worker());
+    const workers = Array.from({ length: Math.min(this.mobile ? 2 : concurrency, queue.length) }, () => worker());
     await Promise.all(workers);
   }
 
@@ -117,7 +136,7 @@ export class FrameSequence {
     this.key = key;
 
     this.ctx.globalAlpha = 1;
-    this.ctx.drawImage(b0, 0, 0, 1080, 1080);
+    this.ctx.drawImage(b0, 0, 0, this.dim, this.dim);
 
     const b1 = a > 0.004 && i0 + 1 < FRAME_COUNT ? (this.bitmaps[i0 + 1] ?? null) : null;
     if (b1) {

@@ -426,15 +426,17 @@ function Headset({ groupRef }: { groupRef: React.RefObject<THREE.Group | null> }
   return (
     <group ref={groupRef}>
       <primitive object={root} />
-      <ContactShadows
-        position={[VR_POS[0], 0.85, VR_POS[2]]}
-        opacity={0.7}
-        scale={3.0}
-        blur={1.6}
-        far={2.0}
-        frames={1}
-        color="#02050c"
-      />
+      {!IS_MOBILE_GPU && (
+        <ContactShadows
+          position={[VR_POS[0], 0.85, VR_POS[2]]}
+          opacity={0.7}
+          scale={3.0}
+          blur={1.6}
+          far={2.0}
+          frames={1}
+          color="#02050c"
+        />
+      )}
     </group>
   );
 }
@@ -931,6 +933,10 @@ function World() {
   );
 }
 
+const IS_MOBILE_GPU =
+  typeof navigator !== 'undefined' &&
+  (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth <= 820);
+
 export function PortalJourney3D() {
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
@@ -944,22 +950,25 @@ export function PortalJourney3D() {
   return (
     <div className="portal-3d-layer" aria-hidden="true">
       <Canvas
-        shadows
+        shadows={!IS_MOBILE_GPU}
         style={{ pointerEvents: 'none' }}
-        dpr={[1, 1.5]}
+        dpr={IS_MOBILE_GPU ? 1 : [1, 1.5]}
         camera={{ fov: FOV_BASE, near: 0.05, far: 320, position: [0, 2, 24.5] }}
         gl={{
-          antialias: true,
+          antialias: !IS_MOBILE_GPU,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.15,
+        }}
+        onCreated={({ gl }) => {
+          gl.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault(), false);
         }}
       >
         <color attach="background" args={['#080d16']} />
         <EnvIntensity />
         <FrameloopGate />
         <StudioLights />
-        <Environment resolution={256} frames={1}>
+        <Environment resolution={IS_MOBILE_GPU ? 64 : 256} frames={1}>
           <Lightformer form="rect" intensity={3.0} color="#d6eeff" position={[0, 14, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[28, 12, 1]} />
           <Lightformer form="rect" intensity={1.3} color="#ff9a3c" position={[-18, 5, 0]} rotation={[0, Math.PI / 2, 0]} scale={[20, 7, 1]} />
           <Lightformer form="rect" intensity={1.4} color="#18dcff" position={[18, 5, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[20, 7, 1]} />

@@ -148,12 +148,16 @@ export default function App() {
       vh = hr.height || innerHeight;
       const isPortraitMobile = vw < 700 && vh > vw;
       if (isPortraitMobile) {
-        u = vw / 390;
-        // Full edge-to-edge cube width, positioned right below the stacked CTA pills with balanced spacing
-        fs = vw * 1.16;
+        // Adapt to real mobile Safari visible height (e.g. iPhone 13 ~664px with URL bar) so cube NEVER clips bottom
+        u = Math.min(vw / 390, vh / 760);
+        heroEl.style.setProperty('--u', `${u}px`);
+        const cubeTop = 368 * u;
+        const availH = Math.max(220, vh - cubeTop);
+        fs = Math.min(vw * 1.16, availH * 1.08);
         fx = -(fs - vw) / 2;
-        fy = 368 * u;
+        fy = Math.max(cubeTop - 16 * u, vh - fs * 0.96);
       } else {
+        heroEl.style.removeProperty('--u');
         const ux = vw / 1672;
         const uy = vh / 941;
         u = Math.min(ux, uy);
@@ -466,13 +470,14 @@ export default function App() {
 
     const ld = loader.current;
     let mounted = true;
-    const progressParts = { frames: 0, bg: 0, fonts: 0 };
+    const progressParts = { frames: 0, env3d: 0, bg: 0, fonts: 0 };
     const emitRealProgress = () => {
       if (!mounted) return;
       const totalP =
-        progressParts.frames * 0.7 +
-        progressParts.bg * 0.15 +
-        progressParts.fonts * 0.15;
+        progressParts.frames * 0.35 +
+        progressParts.env3d * 0.45 +
+        progressParts.bg * 0.1 +
+        progressParts.fonts * 0.1;
       setLoadProgress(Math.min(1, Math.max(0, totalP)));
       if (ld) ld.style.transform = `scaleX(${(totalP * 0.35).toFixed(3)})`;
     };
@@ -493,7 +498,37 @@ export default function App() {
         emitRealProgress();
       });
 
-    // 2. Critical Hero background image decode (/bg.png)
+    // 2. Preload ALL 3D environments, models & camera journey into browser cache before opening site
+    const ENV_ASSETS = [
+      '/models/env/portfolio_camera_journey_web.json',
+      '/models/env/portfolio_laptop_environment.glb',
+      '/models/env/portfolio_vr_environment.glb',
+      '/models/env/portfolio_experience_environment.glb',
+      '/models/env/portfolio_github_environment.glb',
+      '/models/env/portfolio_contact_environment.glb',
+      '/models/macbook.glb',
+      '/models/oculus-quest-2.glb',
+      '/models/gallery/PROJECTS_GALLERY_ENVIRONMENT.glb',
+      '/models/gallery/PROJECT_DISPLAY_TEMPLATE.glb',
+    ];
+    let envDone = 0;
+    const env3dPromise = Promise.all(
+      ENV_ASSETS.map((assetUrl) =>
+        fetch(assetUrl, { cache: 'force-cache' })
+          .then((r) => (r.ok ? r.arrayBuffer() : null))
+          .catch(() => null)
+          .finally(() => {
+            envDone++;
+            progressParts.env3d = Math.min(1, envDone / ENV_ASSETS.length);
+            emitRealProgress();
+          })
+      )
+    ).then(() => {
+      progressParts.env3d = 1;
+      emitRealProgress();
+    });
+
+    // 3. Critical Hero background image decode (/bg.png)
     const bgPromise = new Promise<void>((resolve) => {
       const img = new Image();
       const finish = () => {
@@ -512,7 +547,7 @@ export default function App() {
       img.src = '/bg.png';
     });
 
-    // 3. Web fonts readiness (graceful fallback on timeout)
+    // 4. Web fonts readiness (graceful fallback on timeout)
     const fontsPromise = Promise.race([
       document.fonts ? document.fonts.ready : Promise.resolve(),
       new Promise<void>((r) => setTimeout(r, 2500)),
@@ -523,10 +558,10 @@ export default function App() {
         emitRealProgress();
       });
 
-    // Hard safety cap so a stalled optional network request can never trap the visitor
-    const safetyCap = new Promise<void>((r) => setTimeout(r, 9500));
+    // Generous safety cap (28s) so full 3D worlds finish loading even on mobile networks without deadlocking
+    const safetyCap = new Promise<void>((r) => setTimeout(r, 28000));
 
-    Promise.race([Promise.all([framesPromise, bgPromise, fontsPromise]), safetyCap]).then(
+    Promise.race([Promise.all([framesPromise, env3dPromise, bgPromise, fontsPromise]), safetyCap]).then(
       async () => {
         if (!mounted) return;
         ready = true;

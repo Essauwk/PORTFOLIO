@@ -497,6 +497,10 @@ function GalleryWorld({
   );
 }
 
+const IS_MOBILE_GALLERY =
+  typeof navigator !== 'undefined' &&
+  (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth <= 820);
+
 export function ProjectsGallery3D({
   projects,
   activeIndex,
@@ -510,38 +514,59 @@ export function ProjectsGallery3D({
   onActiveChange: (idx: number, normP: number) => void;
   onSelectProject: (p: ProjectItem) => void;
 }) {
+  // On mobile/iOS Safari, mount the 2nd WebGL context ONLY while inside Projects to prevent dual-context OOM crashes
+  const [mountCanvas, setMountCanvas] = useState(!IS_MOBILE_GALLERY);
+
+  useEffect(() => {
+    if (!IS_MOBILE_GALLERY) return;
+    let last = false;
+    const id = setInterval(() => {
+      const need = portalJourneyState.inProjectsHold || portalJourneyState.live.projects;
+      if (need !== last) {
+        last = need;
+        setMountCanvas(need);
+      }
+    }, 120);
+    return () => clearInterval(id);
+  }, []);
+
   return (
     <div className="proj-gallery-3d">
-      <Canvas
-        frameloop="never"
-        dpr={[1, 1.5]}
-        camera={{ fov: 44, near: 0.1, far: 180, position: [0, 1.75, -0.8] }}
-        gl={{
-          antialias: true,
-          powerPreference: 'high-performance',
-          toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 1.12,
-        }}
-      >
-        <color attach="background" args={['#080d16']} />
-        <ambientLight intensity={0.55} color="#b4d2f0" />
-        <hemisphereLight args={['#a4d2ff', '#121b2b', 0.85]} />
-        <Environment resolution={128} frames={1}>
-          <Lightformer form="rect" intensity={2.2} color="#d6eeff" position={[0, 12, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[20, 10, 1]} />
-          <Lightformer form="rect" intensity={1.4} color="#ff9233" position={[-12, 4, 0]} rotation={[0, Math.PI / 2, 0]} scale={[14, 5, 1]} />
-          <Lightformer form="rect" intensity={1.6} color="#18dcff" position={[12, 4, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[14, 5, 1]} />
-        </Environment>
-        <GalleryFrameloopGate />
-        <Suspense fallback={null}>
-          <GalleryWorld
-            projects={projects}
-            activeIdx={activeIndex}
-            manualCursor={manualCursor}
-            onActiveChange={onActiveChange}
-            onSelectProject={onSelectProject}
-          />
-        </Suspense>
-      </Canvas>
+      {mountCanvas && (
+        <Canvas
+          frameloop="never"
+          dpr={IS_MOBILE_GALLERY ? 1 : [1, 1.5]}
+          camera={{ fov: 44, near: 0.1, far: 180, position: [0, 1.75, -0.8] }}
+          gl={{
+            antialias: !IS_MOBILE_GALLERY,
+            powerPreference: 'high-performance',
+            toneMapping: THREE.ACESFilmicToneMapping,
+            toneMappingExposure: 1.12,
+          }}
+          onCreated={({ gl }) => {
+            gl.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault(), false);
+          }}
+        >
+          <color attach="background" args={['#080d16']} />
+          <ambientLight intensity={0.55} color="#b4d2f0" />
+          <hemisphereLight args={['#a4d2ff', '#121b2b', 0.85]} />
+          <Environment resolution={IS_MOBILE_GALLERY ? 64 : 128} frames={1}>
+            <Lightformer form="rect" intensity={2.2} color="#d6eeff" position={[0, 12, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[20, 10, 1]} />
+            <Lightformer form="rect" intensity={1.4} color="#ff9233" position={[-12, 4, 0]} rotation={[0, Math.PI / 2, 0]} scale={[14, 5, 1]} />
+            <Lightformer form="rect" intensity={1.6} color="#18dcff" position={[12, 4, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[14, 5, 1]} />
+          </Environment>
+          <GalleryFrameloopGate />
+          <Suspense fallback={null}>
+            <GalleryWorld
+              projects={projects}
+              activeIdx={activeIndex}
+              manualCursor={manualCursor}
+              onActiveChange={onActiveChange}
+              onSelectProject={onSelectProject}
+            />
+          </Suspense>
+        </Canvas>
+      )}
     </div>
   );
 }
