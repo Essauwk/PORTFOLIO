@@ -24,7 +24,7 @@ import {
   WP,
 } from './scene/PortalJourney3D';
 import { reduceMotion } from './lib/motion';
-import { FrameSequence, FRAME_COUNT, FPS, HOLD_FRAME, KEEP } from './lib/frames';
+import { FrameSequence, FRAME_COUNT, FPS, HOLD_FRAME } from './lib/frames';
 
 const params = new URLSearchParams(location.search);
 const mode = params.get('ui') ? 'ui' : params.get('3d') ? '3d' : '';
@@ -474,21 +474,21 @@ export default function App() {
     const emitRealProgress = () => {
       if (!mounted) return;
       const totalP =
-        progressParts.frames * 0.35 +
-        progressParts.env3d * 0.45 +
-        progressParts.bg * 0.1 +
-        progressParts.fonts * 0.1;
+        progressParts.frames * 0.5 +
+        progressParts.env3d * 0.38 +
+        progressParts.bg * 0.06 +
+        progressParts.fonts * 0.06;
       setLoadProgress(Math.min(1, Math.max(0, totalP)));
-      if (ld) ld.style.transform = `scaleX(${(totalP * 0.35).toFixed(3)})`;
+      if (ld) ld.style.transform = `scaleX(${totalP.toFixed(3)})`;
     };
 
-    // 1. Critical Hero intro frames (0..KEEP)
+    // 1. ALL Hero intro video frames (0..FRAME_COUNT) decoded before preloader dismisses (zero video stutter!)
     const framesPromise = seq
       .load(
         0,
-        KEEP,
+        FRAME_COUNT,
         (n) => {
-          progressParts.frames = Math.min(1, n / Math.max(1, KEEP));
+          progressParts.frames = Math.min(1, n / Math.max(1, FRAME_COUNT));
           emitRealProgress();
         },
         8
@@ -558,11 +558,11 @@ export default function App() {
         emitRealProgress();
       });
 
-    // Generous safety cap (28s) so full 3D worlds finish loading even on mobile networks without deadlocking
-    const safetyCap = new Promise<void>((r) => setTimeout(r, 28000));
+    // Generous safety cap (35s) so ALL video frames + 3D worlds finish loading cleanly before opening
+    const safetyCap = new Promise<void>((r) => setTimeout(r, 35000));
 
     Promise.race([Promise.all([framesPromise, env3dPromise, bgPromise, fontsPromise]), safetyCap]).then(
-      async () => {
+      () => {
         if (!mounted) return;
         ready = true;
         layout();
@@ -571,16 +571,6 @@ export default function App() {
         setLoadProgress(1);
         setAssetsReady(true);
         (window as any).__heroReady = true;
-
-        // Stream remaining non-blocking intro frames in background
-        await seq.load(
-          KEEP,
-          FRAME_COUNT,
-          (n) => {
-            if (ld) ld.style.transform = `scaleX(${0.35 + (n / (FRAME_COUNT - KEEP)) * 0.65})`;
-          },
-          4
-        );
         if (ld) gsap.to(ld, { autoAlpha: 0, duration: 0.4 });
       }
     );
