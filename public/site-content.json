@@ -32,7 +32,7 @@
         "Real-Time UI",
         "Interactive Hardware"
       ],
-      "isPrivateActivation": true
+      "isPrivateActivation": false
     },
     {
       "id": "crowd-quiz",
@@ -2443,5 +2443,5 @@
     "copyright": "© 2025 Mahmoud Essa. All rights reserved.",
     "creditName": "Mahmoud Essa"
   },
-  "_publishedAt": 1798654358383
+  "_publishedAt": 1798654406749
 }
