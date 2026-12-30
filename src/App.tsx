@@ -59,6 +59,8 @@ const easeIO = gsap.parseEase('power2.inOut');
 export default function App() {
   const [isHero, setIsHero] = useState(false);
   const [activeDot, setActiveDot] = useState(0);
+  const [nextNav, setNextNav] = useState<{ label: string; isTop?: boolean }>({ label: 'Hero' });
+  const [showGuide, setShowGuide] = useState(true);
   const [loadProgress, setLoadProgress] = useState(0);
   const [assetsReady, setAssetsReady] = useState(false);
   const [preloaderDone, setPreloaderDone] = useState(false);
@@ -73,6 +75,7 @@ export default function App() {
   const vrSecRef = useRef<HTMLElement>(null);
   const vrFillRef = useRef<HTMLSpanElement>(null);
   const jumpRef = useRef<(stopIdx: number) => void>(() => {});
+  const nextPageRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     document.body.dataset.mode = mode;
@@ -274,6 +277,29 @@ export default function App() {
       smoothJumpTo(stops[Math.min(stops.length - 1, Math.max(0, stopIdx))]);
     };
 
+    const getPageStops = () => {
+      const j = jStart();
+      return [
+        { label: 'Hero', pos: A_LEN * vh + 24 },
+        { label: 'Projects', pos: j + journeyScrollAt(WP.macFit, 0.06) * vh },
+        { label: 'Clients', pos: j + journeyScrollAt(WP.clientsHold, 0.2) * vh },
+        { label: 'Skills', pos: j + journeyScrollAt(WP.skillsHold, 0.3) * vh },
+        { label: 'About', pos: j + journeyScrollAt(WP.lensHold, 0.15) * vh },
+        { label: 'Design', pos: j + journeyScrollAt(WP.behanceHold, 0.25) * vh },
+        { label: 'GitHub', pos: j + journeyScrollAt(WP.githubHold, 0.25) * vh },
+        { label: 'Contact', pos: j + journeyScrollAt(WP.contactFit, 0.3) * vh },
+      ];
+    };
+
+    nextPageRef.current = () => {
+      setShowGuide(false);
+      const pages = getPageStops();
+      const cur = vs.target;
+      const next = pages.find((p) => p.pos > cur + vh * 0.35);
+      if (next) smoothJumpTo(next.pos);
+      else smoothJumpTo(pages[0].pos);
+    };
+
     const onDocClick = (e: MouseEvent) => {
       const a = (e.target as HTMLElement).closest('a[href^="#"]') as HTMLAnchorElement | null;
       if (!a) return;
@@ -394,6 +420,16 @@ export default function App() {
       const nextDot =
         pHeroExit < 0.5 ? 0 : uu < 1.9 / 16 ? 1 : uu < 3.2 / 16 ? 2 : uu < 12.6 / 16 ? 3 : uu < 14.4 / 16 ? 4 : 5;
       setActiveDot((prev) => (prev === nextDot ? prev : nextDot));
+
+      // Hide initial scroll instruction once visitor scrolls meaningfully
+      if (pa > 0.35) setShowGuide(false);
+
+      // Keep compact bottom-right Next Page button synced with current page
+      const pages = getPageStops();
+      const nextTarget = pages.find((p) => p.pos > smooth + vh * 0.35);
+      const nextLbl = nextTarget ? nextTarget.label : 'Top';
+      const isTop = !nextTarget;
+      setNextNav((prev) => (prev.label === nextLbl && prev.isTop === isTop ? prev : { label: nextLbl, isTop }));
     };
 
     const tick = (now: number) => {
@@ -722,6 +758,33 @@ export default function App() {
             />
           ))}
         </nav>
+
+        {/* Compact Bottom-Right Next-Page Quick Navigator + Subtle Scroll Guide */}
+        {preloaderDone && (
+          <div className="quick-nav-dock">
+            {showGuide && (
+              <span className="quick-nav-guide" aria-hidden="true">
+                <span className="quick-nav-guide__desk">Scroll to explore 3D journey</span>
+                <span className="quick-nav-guide__mob">Swipe up to explore 3D journey</span>
+              </span>
+            )}
+            <button
+              type="button"
+              className={`quick-next-btn ${nextNav.isTop ? 'is-top' : ''}`}
+              onClick={() => nextPageRef.current()}
+              aria-label={nextNav.isTop ? 'Back to top' : `Jump to ${nextNav.label}`}
+            >
+              <span>{nextNav.isTop ? 'Top' : nextNav.label}</span>
+              <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                {nextNav.isTop ? (
+                  <path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                ) : (
+                  <path d="M6 2v8M2.5 6.5 6 10l3.5-3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                )}
+              </svg>
+            </button>
+          </div>
+        )}
 
       </main>
     </div>

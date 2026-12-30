@@ -39,6 +39,7 @@ export function ProjectDetailJourney({
   const [activeMediaIdx, setActiveMediaIdx] = useState(0);
   const [showMoreDetails, setShowMoreDetails] = useState(false);
   const [videoNotice, setVideoNotice] = useState(false);
+  const [mobNavOpen, setMobNavOpen] = useState(false);
 
   // Build 3-slot media carousel from project's real gallery + cover image
   const mediaItems = useMemo(() => {
@@ -215,13 +216,14 @@ export function ProjectDetailJourney({
     <div
       ref={overlayRef}
       className="pd-overlay"
+      data-native-scroll
       role="dialog"
       aria-modal="true"
       aria-label={`${project.title} project details`}
     >
       <div ref={seamRef} className="pd-seam" aria-hidden="true" />
 
-      <div ref={sheetRef} className="pd-sheet">
+      <div ref={sheetRef} className="pd-sheet" data-native-scroll>
         <div ref={contentRef} className="pd-cockpit">
           {/* ROW 1: Hero-Matched Navbar + Top-Right Action */}
           <header className="pd-navbar">
@@ -239,30 +241,56 @@ export function ProjectDetailJourney({
               </nav>
             </div>
 
-            {nextProject ? (
-              <button
-                type="button"
-                className="pd-top-cta pd-top-cta--preview"
-                onClick={() => handleSwitch(1)}
-                title={`Next: ${nextProject.title}`}
-              >
-                <span className="pd-top-cta__thumb" aria-hidden="true">
-                  <img src={nextProject.image} alt="" />
-                </span>
-                <span className="pd-top-cta__meta">
-                  <span className="pd-top-cta__eyebrow">NEXT PROJECT</span>
-                  <span className="pd-top-cta__name">{nextProject.title}</span>
-                </span>
-                <svg className="pd-top-cta__arr" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-                  <path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-            ) : (
-              <button type="button" className="pd-top-cta" onClick={handleClose}>
-                <i className="pd-top-cta__diamond" aria-hidden="true" />
-                <span>Back to Gallery</span>
-              </button>
-            )}
+            <div className="pd-navbar__right">
+              {nextProject ? (
+                <button
+                  type="button"
+                  className="pd-top-cta pd-top-cta--preview"
+                  onClick={() => handleSwitch(1)}
+                  title={`Next: ${nextProject.title}`}
+                >
+                  <span className="pd-top-cta__thumb" aria-hidden="true">
+                    <img src={nextProject.image} alt="" />
+                  </span>
+                  <span className="pd-top-cta__meta">
+                    <span className="pd-top-cta__eyebrow">NEXT PROJECT</span>
+                    <span className="pd-top-cta__name">{nextProject.title}</span>
+                  </span>
+                  <svg className="pd-top-cta__arr" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </button>
+              ) : (
+                <button type="button" className="pd-top-cta" onClick={handleClose}>
+                  <i className="pd-top-cta__diamond" aria-hidden="true" />
+                  <span>Back to Gallery</span>
+                </button>
+              )}
+
+              {/* Mobile-only Hamburger Menu Button (hidden on Desktop) */}
+              <div className="pd-mob-menu">
+                <button
+                  type="button"
+                  className={`pd-mob-menu__btn ${mobNavOpen ? 'is-open' : ''}`}
+                  aria-label="Toggle navigation menu"
+                  aria-expanded={mobNavOpen}
+                  onClick={() => setMobNavOpen((v) => !v)}
+                >
+                  <span />
+                  <span />
+                  <span />
+                </button>
+                {mobNavOpen && (
+                  <nav className="pd-mob-menu__drawer" aria-label="Mobile navigation">
+                    <a href="#top" onClick={() => { setMobNavOpen(false); handleClose(); }}>Home</a>
+                    <button type="button" onClick={() => { setMobNavOpen(false); handleClose(); }}>Projects</button>
+                    <a href="#about" onClick={() => { setMobNavOpen(false); handleClose(); }}>About</a>
+                    <a href="#experience" onClick={() => { setMobNavOpen(false); handleClose(); }}>Experience</a>
+                    <a href="#contact" onClick={() => { setMobNavOpen(false); handleClose(); }}>Contact</a>
+                  </nav>
+                )}
+              </div>
+            </div>
           </header>
 
           {/* ROW 2: Back to Projects Chamfered Pill */}
