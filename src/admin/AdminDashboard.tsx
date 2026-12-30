@@ -502,7 +502,9 @@ export function AdminDashboard() {
                           #{p.num} · {p.title}
                         </strong>
                         <span>
-                          {p.engine} · {p.year} {idx < (content.projectsUi.galleryCount ?? 8) && !projSearch ? '· 3D Gallery' : ''}
+                          {p.engine} · {p.year}
+                          {idx < (content.projectsUi.galleryCount ?? 8) && !projSearch ? ' · 3D Gallery' : ''}
+                          {p.isPrivateActivation ? ' · Private' : ''}
                         </span>
                       </div>
                       <div className="adm-proj-item__ops" onClick={(e) => e.stopPropagation()}>
@@ -527,6 +529,38 @@ export function AdminDashboard() {
                     >
                       Delete Project
                     </button>
+                  </div>
+
+                  {/* Private Activation (NDA) Toggle */}
+                  <div className={`adm-private-box ${activeProject.isPrivateActivation ? 'is-on' : ''}`}>
+                    <label className="adm-private-check">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(activeProject.isPrivateActivation)}
+                        onChange={(e) =>
+                          updateProject(activeProject.id, { isPrivateActivation: e.target.checked })
+                        }
+                      />
+                      <span className="adm-private-check__text">
+                        <strong>Private Activation (NDA / Restricted Media)</strong>
+                        <em>
+                          When enabled, visitors will see the cover in the gallery, and inside Project Details only the description &amp; specs are shown with a Private Activation notice (media/videos hidden).
+                        </em>
+                      </span>
+                    </label>
+                    {activeProject.isPrivateActivation && (
+                      <label className="adm-field adm-private-note">
+                        <span>Custom Confidentiality Notice (optional — leave empty for default)</span>
+                        <input
+                          className="adm-input"
+                          placeholder="Visual media and internal assets for this activation are confidential and restricted from public display."
+                          value={activeProject.privateNotice || ''}
+                          onChange={(e) =>
+                            updateProject(activeProject.id, { privateNotice: e.target.value })
+                          }
+                        />
+                      </label>
+                    )}
                   </div>
 
                   {/* Cover Image + Upload (Synced with Image #1) */}

@@ -258,6 +258,10 @@ export function ProjectDetailJourney({
   );
 
   const activeMedia = mediaItems[activeMediaIdx] ?? mediaItems[0];
+  const isPrivate = Boolean(project.isPrivateActivation);
+  const privateNoticeText =
+    (project.privateNotice || '').trim() ||
+    'Visual media, gameplay footage, and internal assets for this activation are confidential under NDA and restricted from public display.';
   const primaryCategory = project.categories.find((c) => c !== 'All') ?? 'Interactive';
   const platformText = project.categories.includes('VR / AR')
     ? 'PC / VR'
@@ -426,21 +430,31 @@ export function ProjectDetailJourney({
                 </div>
               </div>
 
-              {/* Action Row: Watch Gameplay + View More Details */}
+              {/* Action Row: Watch Gameplay (or Private NDA badge) + View More Details */}
               <div className="pd-actions">
-                <button type="button" className="pd-watch-btn" onClick={handlePlayGameplay}>
-                  <span className="pd-watch-btn__play" aria-hidden="true">
-                    <svg viewBox="0 0 12 14" fill="currentColor">
-                      <path d="M1.5 1.2 11 7 1.5 12.8V1.2Z" />
+                {isPrivate ? (
+                  <div className="pd-private-pill" aria-label="Private Activation NDA">
+                    <svg viewBox="0 0 16 18" fill="none" aria-hidden="true">
+                      <rect x="2.5" y="7.5" width="11" height="8.5" rx="1.8" stroke="currentColor" strokeWidth="1.5" />
+                      <path d="M5 7.5V5.2a3 3 0 0 1 6 0v2.3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                     </svg>
-                  </span>
-                  <span>{isPlaying ? 'Pause Gameplay' : 'Watch Gameplay'}</span>
-                  <span className="pd-watch-btn__ring" aria-hidden="true">
-                    <svg viewBox="0 0 14 14" fill="none">
-                      <path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                </button>
+                    <span>Private Activation · NDA</span>
+                  </div>
+                ) : (
+                  <button type="button" className="pd-watch-btn" onClick={handlePlayGameplay}>
+                    <span className="pd-watch-btn__play" aria-hidden="true">
+                      <svg viewBox="0 0 12 14" fill="currentColor">
+                        <path d="M1.5 1.2 11 7 1.5 12.8V1.2Z" />
+                      </svg>
+                    </span>
+                    <span>{isPlaying ? 'Pause Gameplay' : 'Watch Gameplay'}</span>
+                    <span className="pd-watch-btn__ring" aria-hidden="true">
+                      <svg viewBox="0 0 14 14" fill="none">
+                        <path d="M3.5 10.5 10.5 3.5M5 3.5h5.5V9" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </span>
+                  </button>
+                )}
 
                 <button
                   type="button"
@@ -467,7 +481,28 @@ export function ProjectDetailJourney({
                   <span className="pd-reticle pd-reticle--bl" aria-hidden="true" />
                   <span className="pd-reticle pd-reticle--br" aria-hidden="true" />
 
-                  {activeMedia.isVideo ? (
+                  {isPrivate ? (
+                    <div className="pd-private-stage">
+                      <img
+                        src={project.image}
+                        alt=""
+                        aria-hidden="true"
+                        className="pd-private-stage__bg"
+                      />
+                      <div className="pd-private-stage__card">
+                        <div className="pd-private-stage__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 26" fill="none">
+                            <rect x="3.5" y="11" width="17" height="12.5" rx="2.4" stroke="currentColor" strokeWidth="1.6" />
+                            <path d="M7.5 11V7.6a4.5 4.5 0 0 1 9 0V11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+                            <circle cx="12" cy="17.2" r="1.6" fill="currentColor" />
+                          </svg>
+                        </div>
+                        <span className="pd-private-stage__eyebrow">CONFIDENTIAL · NDA PROTECTED</span>
+                        <h2 className="pd-private-stage__title">Private Activation</h2>
+                        <p className="pd-private-stage__desc">{privateNoticeText}</p>
+                      </div>
+                    </div>
+                  ) : activeMedia.isVideo ? (
                     <>
                       <video
                         key={activeMedia.src}
@@ -504,22 +539,24 @@ export function ProjectDetailJourney({
                     />
                   )}
 
-                  {videoNotice && (
+                  {!isPrivate && videoNotice && (
                     <div className="pd-video-toast">
                       Gameplay reel slot ready — drop MP4 into <code>public/videos/</code> to play here
                     </div>
                   )}
 
-                  <button
-                    type="button"
-                    className="pd-fs-btn"
-                    onClick={handleFullscreen}
-                    aria-label="Toggle fullscreen"
-                  >
-                    <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                      <path d="M2.5 6.5V2.5h4M15.5 6.5V2.5h-4M2.5 11.5v4h4M15.5 11.5v4h-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
+                  {!isPrivate && (
+                    <button
+                      type="button"
+                      className="pd-fs-btn"
+                      onClick={handleFullscreen}
+                      aria-label="Toggle fullscreen"
+                    >
+                      <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                        <path d="M2.5 6.5V2.5h4M15.5 6.5V2.5h-4M2.5 11.5v4h4M15.5 11.5v4h-4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -573,61 +610,76 @@ export function ProjectDetailJourney({
               </ul>
             </div>
 
-            <div className="pd-thumbs">
-              <button
-                type="button"
-                className="pd-thumb-nav"
-                onClick={() => stepMedia(-1)}
-                aria-label="Previous media"
-              >
-                <IconChevronLeft />
-              </button>
-
-              <div className="pd-thumb-strip">
-                {(() => {
-                  const total = mediaItems.length;
-                  const maxVisible = Math.min(3, total);
-                  const start =
-                    total <= 3
-                      ? 0
-                      : Math.max(0, Math.min(activeMediaIdx - 1, total - 3));
-                  return mediaItems.slice(start, start + maxVisible).map((item, offset) => {
-                    const idx = start + offset;
-                    return (
-                      <button
-                        key={`${item.src}-${idx}`}
-                        type="button"
-                        className={`pd-thumb ${activeMediaIdx === idx ? 'pd-thumb--active' : ''} ${item.isVideo ? 'pd-thumb--video' : ''}`}
-                        onClick={() => {
-                          setIsPlaying(false);
-                          setActiveMediaIdx(idx);
-                        }}
-                        aria-label={`View ${item.caption}`}
-                      >
-                        <img src={item.poster} alt={item.caption} />
-                        {item.isVideo && (
-                          <span className="pd-thumb__vid-badge" aria-hidden="true">
-                            <svg viewBox="0 0 10 12" fill="currentColor">
-                              <path d="M1 1 9 6 1 11V1Z" />
-                            </svg>
-                            <span>{item.badge}</span>
-                          </span>
-                        )}
-                      </button>
-                    );
-                  });
-                })()}
+            {isPrivate ? (
+              <div className="pd-thumbs pd-thumbs--private">
+                <div className="pd-private-strip">
+                  <svg viewBox="0 0 16 18" fill="none" aria-hidden="true">
+                    <rect x="2.5" y="7.5" width="11" height="8.5" rx="1.8" stroke="currentColor" strokeWidth="1.4" />
+                    <path d="M5 7.5V5.2a3 3 0 0 1 6 0v2.3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                  </svg>
+                  <div>
+                    <strong>Media Restricted</strong>
+                    <span>Private client activation — visual assets unavailable</span>
+                  </div>
+                </div>
               </div>
+            ) : (
+              <div className="pd-thumbs">
+                <button
+                  type="button"
+                  className="pd-thumb-nav"
+                  onClick={() => stepMedia(-1)}
+                  aria-label="Previous media"
+                >
+                  <IconChevronLeft />
+                </button>
 
-              <button
-                type="button"
-                className="pd-thumb-nav"
-                onClick={() => stepMedia(1)}
-                aria-label="Next media"
-              >
-                <IconChevronRight />
-              </button>
-            </div>
+                <div className="pd-thumb-strip">
+                  {(() => {
+                    const total = mediaItems.length;
+                    const maxVisible = Math.min(3, total);
+                    const start =
+                      total <= 3
+                        ? 0
+                        : Math.max(0, Math.min(activeMediaIdx - 1, total - 3));
+                    return mediaItems.slice(start, start + maxVisible).map((item, offset) => {
+                      const idx = start + offset;
+                      return (
+                        <button
+                          key={`${item.src}-${idx}`}
+                          type="button"
+                          className={`pd-thumb ${activeMediaIdx === idx ? 'pd-thumb--active' : ''} ${item.isVideo ? 'pd-thumb--video' : ''}`}
+                          onClick={() => {
+                            setIsPlaying(false);
+                            setActiveMediaIdx(idx);
+                          }}
+                          aria-label={`View ${item.caption}`}
+                        >
+                          <img src={item.poster} alt={item.caption} />
+                          {item.isVideo && (
+                            <span className="pd-thumb__vid-badge" aria-hidden="true">
+                              <svg viewBox="0 0 10 12" fill="currentColor">
+                                <path d="M1 1 9 6 1 11V1Z" />
+                              </svg>
+                              <span>{item.badge}</span>
+                            </span>
+                          )}
+                        </button>
+                      );
+                    });
+                  })()}
+                </div>
+
+                <button
+                  type="button"
+                  className="pd-thumb-nav"
+                  onClick={() => stepMedia(1)}
+                  aria-label="Next media"
+                >
+                  <IconChevronRight />
+                </button>
+              </div>
+            )}
           </footer>
 
           {/* Bottom Hairline Accent with Center Diamond */}

@@ -26,6 +26,10 @@ export interface ProjectItem {
   videos?: string[];
   /** Controls whether Videos or Images appear first in the Project Detail showcase */
   mediaPriority?: 'videos-first' | 'images-first';
+  /** When true, marks the project as a Private Activation (NDA) — hides media/videos in Project Details and displays a confidentiality notice alongside the description */
+  isPrivateActivation?: boolean;
+  /** Optional custom confidentiality note shown in Project Details when isPrivateActivation is enabled */
+  privateNotice?: string;
   /** Optional extra media items (videos & stills) shown in the Media Gallery section */
   gallery?: Array<{
     type: 'image' | 'video';

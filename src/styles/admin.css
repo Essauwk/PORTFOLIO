@@ -553,6 +553,67 @@
   cursor: not-allowed;
 }
 
+/* PRIVATE ACTIVATION (NDA) TOGGLE BOX */
+.adm-private-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  transition: border-color 160ms ease, background 160ms ease;
+}
+
+.adm-private-box.is-on {
+  background: rgba(255, 152, 48, 0.08);
+  border-color: rgba(255, 152, 48, 0.5);
+}
+
+.adm-private-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.adm-private-check input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: #ff9830;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.adm-private-check__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.adm-private-check__text strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.adm-private-box.is-on .adm-private-check__text strong {
+  color: #ffb866;
+}
+
+.adm-private-check__text em {
+  font-style: normal;
+  font-size: 11.8px;
+  line-height: 1.45;
+  color: rgba(196, 212, 230, 0.72);
+}
+
+.adm-private-note {
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 152, 48, 0.22);
+}
+
 .adm-chips {
   display: flex;
   flex-wrap: wrap;
