@@ -11,7 +11,7 @@ export function AboutSection() {
   const { about } = useSiteContent();
   const [progress, setProgress] = useState(0);
   const lastPRef = useRef(-1);
-  const shellRef = useRef<HTMLDivElement>(null);
+  const timelineRef = useRef<HTMLDivElement>(null);
 
   const bioWords = useMemo(() => about.bio.trim().split(/\s+/), [about.bio]);
 
@@ -24,12 +24,12 @@ export function AboutSection() {
         lastPRef.current = p;
         setProgress(p);
       }
-      // On mobile, smoothly glide the About Me container from top (Bio) to bottom (last milestone + Footer) in sync with scroll
-      const shell = shellRef.current;
-      if (shell && window.innerWidth <= 768) {
-        const maxS = Math.max(0, shell.scrollHeight - shell.clientHeight);
-        const sp = Math.max(0, Math.min(1, (p - 0.06) / 0.72));
-        shell.scrollTop = sp * maxS;
+      // On mobile, keep the About Me bio pinned on top and smoothly scroll ONLY the Experience timeline underneath
+      const tlEl = timelineRef.current;
+      if (tlEl && window.innerWidth <= 768) {
+        const maxS = Math.max(0, tlEl.scrollHeight - tlEl.clientHeight);
+        const sp = Math.max(0, Math.min(1, (p - 0.18) / 0.72));
+        tlEl.scrollTop = sp * maxS;
       }
     };
     raf = requestAnimationFrame(tick);
@@ -78,7 +78,7 @@ export function AboutSection() {
         </svg>
       </div>
 
-      <div ref={shellRef} className="about-ed__shell">
+      <div className="about-ed__shell">
         {/* ROW 1: Editorial Navbar + Download CV Pill */}
         <header className="about-ed__navbar">
           <div className="about-ed__nav-left">
@@ -182,7 +182,7 @@ export function AboutSection() {
           </div>
 
           {/* RIGHT COLUMN: Vertical Illuminated Railway Timeline + 5 Career Cards */}
-          <div className="about-ed__right">
+          <div ref={timelineRef} className="about-ed__right">
             <div className="about-ed__journey-label">
               <span className="about-ed__j-line" aria-hidden="true" />
               <span>{about.journeyLabel}</span>
