@@ -280,11 +280,6 @@ export function ClientsSection() {
                         <i className="clients-ed__diamond" aria-hidden="true" />
                         <span>{brand.name}</span>
                       </span>
-                      <span className="clients-ed__card-go" aria-hidden="true">
-                        <svg viewBox="0 0 14 12" fill="none">
-                          <path d="M1.5 6h10.5M8 2l4 4-4 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
-                      </span>
                     </div>
                   </button>
 

@@ -797,14 +797,42 @@
   .clients-ed__card {
     height: 146px;
     padding: 12px 14px;
+    align-items: center;
+  }
+
+  .clients-ed__logo-box {
+    width: 100%;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .clients-ed__logo-box--matte {
+    width: calc(100% - 12px);
+    margin: 4px auto 8px;
+    padding: 8px 12px;
   }
 
   .clients-ed__logo-box img {
-    max-height: 50px;
+    max-width: 78%;
+    max-height: 52px;
+    margin: 0 auto;
+    object-fit: contain;
+    object-position: center;
   }
 
   .clients-ed__card-foot {
+    width: 100%;
+    justify-content: center;
+    padding-top: 4px;
     font-size: 11px;
+  }
+
+  .clients-ed__card-name {
+    font-size: 12.5px;
+    justify-content: center;
+    text-align: center;
   }
 
   .clients-ed__edge-arrow--prev { left: 2px; }
