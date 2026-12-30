@@ -1,5 +1,5 @@
-// Vercel Serverless Function: commits public/site-content.json directly to GitHub
-// so Admin edits on Vercel sync live to ALL laptops & phones automatically!
+// Vercel Serverless Function: password-protected auto-publish to GitHub
+// Uses Vercel's built-in VERCEL_GIT_REPO_OWNER / VERCEL_GIT_REPO_SLUG automatically!
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ ok: false, error: 'Method not allowed' });
@@ -7,16 +7,28 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === 'string' ? JSON.parse(req.body) : req.body || {};
-    const content = body.content ?? body;
-    const token = process.env.GITHUB_TOKEN || body.githubToken;
-    const repo = process.env.GITHUB_REPO || body.githubRepo; // e.g. "Essauwk/portfolio"
-    const branch = process.env.GITHUB_BRANCH || body.githubBranch || 'main';
+    const expectedPass = process.env.ADMIN_PASSWORD || 'essazsc191120';
+    if (body.password !== expectedPass) {
+      return res.status(401).json({ ok: false, error: 'Invalid admin password.' });
+    }
+
+    const content = body.content;
+    if (!content) {
+      return res.status(400).json({ ok: false, error: 'Missing content payload.' });
+    }
+
+    const token = process.env.GITHUB_TOKEN;
+    const autoRepo =
+      process.env.VERCEL_GIT_REPO_OWNER && process.env.VERCEL_GIT_REPO_SLUG
+        ? `${process.env.VERCEL_GIT_REPO_OWNER}/${process.env.VERCEL_GIT_REPO_SLUG}`
+        : '';
+    const repo = process.env.GITHUB_REPO || autoRepo;
+    const branch = process.env.GITHUB_BRANCH || process.env.VERCEL_GIT_COMMIT_REF || 'main';
 
     if (!token || !repo) {
-      return res.status(400).json({
+      return res.status(500).json({
         ok: false,
-        needsConfig: true,
-        error: 'Set GITHUB_TOKEN & GITHUB_REPO in Vercel Env Vars (or in Admin Cloud Sync) to publish to all devices.',
+        error: 'Add GITHUB_TOKEN in Vercel Project Settings -> Environment Variables once, then Redeploy.',
       });
     }
 
@@ -29,7 +41,7 @@ export default async function handler(req, res) {
       'User-Agent': 'me-portfolio-admin',
     };
 
-    // 1. Get existing file SHA (if it exists)
+    // 1. Get existing file SHA
     let sha = undefined;
     const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers });
     if (getRes.ok) {
@@ -59,7 +71,7 @@ export default async function handler(req, res) {
 
     return res.status(200).json({
       ok: true,
-      message: 'Published to GitHub! Vercel will update all devices in ~25 seconds.',
+      message: 'Published Live! All devices will update automatically in ~25s.',
     });
   } catch (err) {
     return res.status(500).json({ ok: false, error: String(err) });

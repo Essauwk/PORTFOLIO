@@ -67,7 +67,13 @@ function createEmptyProject(count: number): ProjectItem {
   };
 }
 
+const ADMIN_PASS = 'essazsc191120';
+const AUTH_KEY = 'me_admin_auth_v1';
+
 export function AdminDashboard() {
+  const [authed, setAuthed] = useState(() => sessionStorage.getItem(AUTH_KEY) === ADMIN_PASS);
+  const [passInput, setPassInput] = useState('');
+  const [authErr, setAuthErr] = useState('');
   const [content, setContent] = useState<SiteContent>(() => getSiteContent());
   const [tab, setTab] = useState<AdminTab>('projects');
   const [selectedProjId, setSelectedProjId] = useState<string>(() => getSiteContent().projects[0]?.id || '');
@@ -75,9 +81,6 @@ export function AdminDashboard() {
   const [status, setStatus] = useState<string>('');
   const [saving, setSaving] = useState(false);
   const [uploadingField, setUploadingField] = useState<string | null>(null);
-  const [cloudOpen, setCloudOpen] = useState(false);
-  const [ghRepo, setGhRepo] = useState(() => localStorage.getItem('me_cms_gh_repo') || '');
-  const [ghToken, setGhToken] = useState(() => localStorage.getItem('me_cms_gh_token') || '');
   const importRef = useRef<HTMLInputElement>(null);
 
   // Unlock body scroll inside the standalone Admin page
@@ -108,12 +111,8 @@ export function AdminDashboard() {
 
   const handleSaveDisk = async () => {
     setSaving(true);
-    const res = await persistToProjectDisk(content, {
-      githubRepo: ghRepo.trim() || undefined,
-      githubToken: ghToken.trim() || undefined,
-    });
+    const res = await persistToProjectDisk(content, ADMIN_PASS);
     setSaving(false);
-    if (res.needsCloudConfig) setCloudOpen(true);
     flash(res.message);
   };
 
@@ -232,6 +231,45 @@ export function AdminDashboard() {
     }
   };
 
+  if (!authed) {
+    const submitLogin = (e: React.FormEvent) => {
+      e.preventDefault();
+      if (passInput === ADMIN_PASS) {
+        sessionStorage.setItem(AUTH_KEY, ADMIN_PASS);
+        setAuthed(true);
+        setAuthErr('');
+      } else {
+        setAuthErr('Incorrect password');
+      }
+    };
+    return (
+      <div className="adm-gate">
+        <form className="adm-gate__card" onSubmit={submitLogin}>
+          <strong className="adm-brand">
+            ME<span>.</span> <em>ADMIN STUDIO</em>
+          </strong>
+          <p className="adm-gate__sub">Enter admin password to manage portfolio content</p>
+          <input
+            type="password"
+            className="adm-input"
+            placeholder="Password"
+            autoFocus
+            value={passInput}
+            onChange={(e) => {
+              setPassInput(e.target.value);
+              if (authErr) setAuthErr('');
+            }}
+          />
+          {authErr && <span className="adm-gate__err">{authErr}</span>}
+          <button type="submit" className="adm-btn adm-btn--primary adm-gate__submit">
+            Unlock Admin Studio
+          </button>
+          <a href="/" className="adm-gate__back">← Back to Portfolio</a>
+        </form>
+      </div>
+    );
+  }
+
   return (
     <div className="adm">
       {/* TOP BAR */}
@@ -257,9 +295,6 @@ export function AdminDashboard() {
           <button type="button" className="adm-btn adm-btn--danger" onClick={handleReset}>
             Reset
           </button>
-          <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setCloudOpen((v) => !v)}>
-            Cloud Sync
-          </button>
           <button
             type="button"
             className="adm-btn adm-btn--primary"
@@ -268,46 +303,19 @@ export function AdminDashboard() {
           >
             {saving ? 'Publishing...' : 'Publish Live (All Devices)'}
           </button>
+          <button
+            type="button"
+            className="adm-btn adm-btn--ghost"
+            onClick={() => {
+              sessionStorage.removeItem(AUTH_KEY);
+              setAuthed(false);
+              setPassInput('');
+            }}
+          >
+            Lock
+          </button>
         </div>
       </header>
-
-      {cloudOpen && (
-        <div className="adm-cloud-bar">
-          <div className="adm-cloud-bar__title">
-            <strong>Publish to All Devices (Vercel + GitHub Auto-Sync)</strong>
-            <span>
-              Enter your GitHub repo (e.g. <code>Essauwk/portfolio</code>) &amp; a GitHub Fine-Grained Token with Contents write access — or add <code>GITHUB_TOKEN</code> &amp; <code>GITHUB_REPO</code> in Vercel Env Vars once.
-            </span>
-          </div>
-          <div className="adm-cloud-bar__inputs">
-            <input
-              className="adm-input"
-              placeholder="owner/repo (e.g. Essauwk/portfolio)"
-              value={ghRepo}
-              onChange={(e) => {
-                setGhRepo(e.target.value);
-                localStorage.setItem('me_cms_gh_repo', e.target.value);
-              }}
-            />
-            <input
-              type="password"
-              className="adm-input"
-              placeholder="GitHub Personal Access Token (ghp_...)"
-              value={ghToken}
-              onChange={(e) => {
-                setGhToken(e.target.value);
-                localStorage.setItem('me_cms_gh_token', e.target.value);
-              }}
-            />
-            <button type="button" className="adm-btn adm-btn--primary" onClick={handleSaveDisk} disabled={saving}>
-              {saving ? 'Publishing...' : 'Publish Now'}
-            </button>
-            <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setCloudOpen(false)}>
-              Close
-            </button>
-          </div>
-        </div>
-      )}
 
       <div className="adm-layout">
         {/* SIDEBAR NAVIGATION */}

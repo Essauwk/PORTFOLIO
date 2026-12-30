@@ -460,8 +460,8 @@ export function resetSiteContent(): SiteContent {
 /** Save to public/site-content.json on localhost OR publish live to GitHub/Vercel for ALL devices */
 export async function persistToProjectDisk(
   content: SiteContent,
-  cloudCfg?: { githubToken?: string; githubRepo?: string; githubBranch?: string }
-): Promise<{ savedToDisk: boolean; needsCloudConfig?: boolean; message: string }> {
+  password: string
+): Promise<{ savedToDisk: boolean; message: string }> {
   const stamped = { ...content, _publishedAt: Date.now() } as SiteContent & { _publishedAt: number };
   saveSiteContent(stamped);
 
@@ -488,21 +488,15 @@ export async function persistToProjectDisk(
     }
   }
 
-  // 2. Production Vercel serverless publish -> commits directly to GitHub so ALL laptops & phones update!
+  // 2. Production Vercel serverless publish -> commits automatically using Vercel repo + GITHUB_TOKEN env var
   try {
     const res = await fetch('/api/cms-save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        content: stamped,
-        githubToken: cloudCfg?.githubToken || undefined,
-        githubRepo: cloudCfg?.githubRepo || undefined,
-        githubBranch: cloudCfg?.githubBranch || 'main',
-      }),
+      body: JSON.stringify({ content: stamped, password }),
     });
     const data = (await res.json().catch(() => ({}))) as {
       ok?: boolean;
-      needsConfig?: boolean;
       message?: string;
       error?: string;
     };
@@ -512,15 +506,8 @@ export async function persistToProjectDisk(
         message: data.message || 'Published live! All devices will update in ~25s.',
       };
     }
-    if (data.needsConfig) {
-      return {
-        savedToDisk: false,
-        needsCloudConfig: true,
-        message: 'Add GitHub Repo & Token in Cloud Sync (or Vercel Env Vars) to publish to all devices.',
-      };
-    }
     if (data.error) {
-      return { savedToDisk: false, message: `Publish failed: ${data.error}` };
+      return { savedToDisk: false, message: data.error };
     }
   } catch {
     /* offline or static preview */
@@ -528,7 +515,7 @@ export async function persistToProjectDisk(
 
   return {
     savedToDisk: false,
-    message: 'Saved in this browser only. Configure Cloud Sync to publish to all devices.',
+    message: 'Saved in this browser only.',
   };
 }
 
