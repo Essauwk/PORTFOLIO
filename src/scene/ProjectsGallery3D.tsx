@@ -425,6 +425,31 @@ function GalleryCameraRig({
   return null;
 }
 
+/** Forces WebGL buffer to always match full viewport size (prevents iOS Safari matrix3d 35x75px blurry canvas bug!) */
+function GalleryResizer() {
+  const { gl, camera, size } = useThree();
+  useEffect(() => {
+    const sync = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (w > 0 && h > 0 && (Math.abs(size.width - w) > 8 || Math.abs(size.height - h) > 8)) {
+        gl.setSize(w, h, false);
+        const cam = camera as THREE.PerspectiveCamera;
+        cam.aspect = w / h;
+        cam.updateProjectionMatrix();
+      }
+    };
+    sync();
+    const id = setInterval(sync, 250);
+    window.addEventListener('resize', sync);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener('resize', sync);
+    };
+  }, [gl, camera, size.width, size.height]);
+  return null;
+}
+
 /** Pauses WebGL loop when Projects Gallery is not active & preloads gallery GLBs once Hero exits */
 function GalleryFrameloopGate() {
   const setFrameloop = useThree((s) => s.setFrameloop);
@@ -523,16 +548,13 @@ export function ProjectsGallery3D({
     if (!IS_MOBILE_GALLERY) return;
     let last = false;
     const id = setInterval(() => {
-      // Pre-warm while approaching MacBook so entry is instant, then unmount once past Projects to save iOS WebGL RAM
-      const need =
-        portalJourneyState.inProjectsHold ||
-        portalJourneyState.live.projects ||
-        (portalJourneyState.active && portalJourneyState.journeyU < 0.22);
+      // Mount on mobile ONLY when aligned fullscreen (transform: none) so iOS Safari initializes full-res Retina buffer!
+      const need = portalJourneyState.inProjectsHold || portalJourneyState.live.projects;
       if (need !== last) {
         last = need;
         setMountCanvas(need);
       }
-    }, 120);
+    }, 100);
     return () => clearInterval(id);
   }, []);
 
@@ -541,7 +563,7 @@ export function ProjectsGallery3D({
       {mountCanvas && (
         <Canvas
           frameloop="never"
-          dpr={IS_MOBILE_GALLERY ? [1.15, 1.5] : [1, 1.35]}
+          dpr={IS_MOBILE_GALLERY ? [1.25, 1.65] : [1, 1.35]}
           camera={{ fov: 44, near: 0.1, far: 180, position: [0, 1.75, -0.8] }}
           gl={{
             antialias: true,
@@ -549,8 +571,16 @@ export function ProjectsGallery3D({
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: 1.12,
           }}
-          onCreated={({ gl }) => {
+          onCreated={({ gl, camera }) => {
             gl.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault(), false);
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            if (w > 0 && h > 0) {
+              gl.setSize(w, h, false);
+              const cam = camera as THREE.PerspectiveCamera;
+              cam.aspect = w / h;
+              cam.updateProjectionMatrix();
+            }
           }}
         >
           <color attach="background" args={['#080d16']} />
@@ -561,6 +591,7 @@ export function ProjectsGallery3D({
             <Lightformer form="rect" intensity={1.4} color="#ff9233" position={[-12, 4, 0]} rotation={[0, Math.PI / 2, 0]} scale={[14, 5, 1]} />
             <Lightformer form="rect" intensity={1.6} color="#18dcff" position={[12, 4, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[14, 5, 1]} />
           </Environment>
+          <GalleryResizer />
           <GalleryFrameloopGate />
           <Suspense fallback={null}>
             <GalleryWorld

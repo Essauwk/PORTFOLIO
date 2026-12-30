@@ -1,5 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { useGLTF } from '@react-three/drei';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { DEFAULT_SITE_CONTENT } from './data/siteContent';
 import { Nav } from './ui/Nav';
 import { HeroCopy } from './ui/HeroCopy';
 import { Tagline } from './ui/SideMenu';
@@ -470,19 +473,19 @@ export default function App() {
 
     const ld = loader.current;
     let mounted = true;
-    const progressParts = { frames: 0, env3d: 0, bg: 0, fonts: 0 };
+    const progressParts = { frames: 0, env3d: 0, media: 0, fonts: 0 };
     const emitRealProgress = () => {
       if (!mounted) return;
       const totalP =
-        progressParts.frames * 0.5 +
+        progressParts.frames * 0.42 +
         progressParts.env3d * 0.38 +
-        progressParts.bg * 0.06 +
+        progressParts.media * 0.14 +
         progressParts.fonts * 0.06;
       setLoadProgress(Math.min(1, Math.max(0, totalP)));
       if (ld) ld.style.transform = `scaleX(${totalP.toFixed(3)})`;
     };
 
-    // 1. ALL Hero intro video frames (0..FRAME_COUNT) decoded before preloader dismisses (zero video stutter!)
+    // 1. ALL Hero intro video frames (0..FRAME_COUNT) decoded before preloader dismisses
     const framesPromise = seq
       .load(
         0,
@@ -498,9 +501,8 @@ export default function App() {
         emitRealProgress();
       });
 
-    // 2. Preload ALL 3D environments, models & camera journey into browser cache before opening site
-    const ENV_ASSETS = [
-      '/models/env/portfolio_camera_journey_web.json',
+    // 2. Preload & warm-parse ALL 3D environments, models & camera journey BEFORE opening site
+    const GLB_ASSETS = [
       '/models/env/portfolio_laptop_environment.glb',
       '/models/env/portfolio_vr_environment.glb',
       '/models/env/portfolio_experience_environment.glb',
@@ -511,6 +513,12 @@ export default function App() {
       '/models/gallery/PROJECTS_GALLERY_ENVIRONMENT.glb',
       '/models/gallery/PROJECT_DISPLAY_TEMPLATE.glb',
     ];
+    const attachMeshoptLoader = (l: any) => l.setMeshoptDecoder(MeshoptDecoder);
+    GLB_ASSETS.forEach((g) => {
+      try { useGLTF.preload(g, true, true, attachMeshoptLoader); } catch { /* ignore */ }
+    });
+
+    const ENV_ASSETS = ['/models/env/portfolio_camera_journey_web.json', ...GLB_ASSETS];
     let envDone = 0;
     const env3dPromise = Promise.all(
       ENV_ASSETS.map((assetUrl) =>
@@ -528,29 +536,47 @@ export default function App() {
       emitRealProgress();
     });
 
-    // 3. Critical Hero background image decode (/bg.png)
-    const bgPromise = new Promise<void>((resolve) => {
-      const img = new Image();
-      const finish = () => {
-        progressParts.bg = 1;
-        emitRealProgress();
-        resolve();
-      };
-      img.onload = () => {
-        if (typeof img.decode === 'function') {
-          img.decode().then(finish).catch(finish);
-        } else {
-          finish();
-        }
-      };
-      img.onerror = finish;
-      img.src = '/bg.png';
+    // 3. Preload & decode ALL images (bg, project covers, client logos, skill logos, experience logos)
+    const mediaUrls = Array.from(
+      new Set([
+        '/bg.png',
+        '/projects/ref-bg-floor.webp',
+        ...DEFAULT_SITE_CONTENT.projects.slice(0, 8).map((p) => p.image),
+        ...DEFAULT_SITE_CONTENT.clients.items.map((c) => c.logo),
+        ...DEFAULT_SITE_CONTENT.skills.items.map((s) => s.logo),
+        ...DEFAULT_SITE_CONTENT.about.milestones.map((m) => m.logo),
+      ])
+    ).filter(Boolean);
+
+    let mediaDone = 0;
+    const mediaPromise = Promise.all(
+      mediaUrls.map(
+        (src) =>
+          new Promise<void>((resolve) => {
+            const img = new Image();
+            const finish = () => {
+              mediaDone++;
+              progressParts.media = Math.min(1, mediaDone / Math.max(1, mediaUrls.length));
+              emitRealProgress();
+              resolve();
+            };
+            img.onload = () => {
+              if (typeof img.decode === 'function') img.decode().then(finish).catch(finish);
+              else finish();
+            };
+            img.onerror = finish;
+            img.src = src;
+          })
+      )
+    ).then(() => {
+      progressParts.media = 1;
+      emitRealProgress();
     });
 
     // 4. Web fonts readiness (graceful fallback on timeout)
     const fontsPromise = Promise.race([
       document.fonts ? document.fonts.ready : Promise.resolve(),
-      new Promise<void>((r) => setTimeout(r, 2500)),
+      new Promise<void>((r) => setTimeout(r, 3000)),
     ])
       .catch(() => {})
       .then(() => {
@@ -558,10 +584,10 @@ export default function App() {
         emitRealProgress();
       });
 
-    // Generous safety cap (35s) so ALL video frames + 3D worlds finish loading cleanly before opening
-    const safetyCap = new Promise<void>((r) => setTimeout(r, 35000));
+    // Generous safety cap (60s) so ALL video frames + 3D worlds + images finish loading cleanly before opening
+    const safetyCap = new Promise<void>((r) => setTimeout(r, 60000));
 
-    Promise.race([Promise.all([framesPromise, env3dPromise, bgPromise, fontsPromise]), safetyCap]).then(
+    Promise.race([Promise.all([framesPromise, env3dPromise, mediaPromise, fontsPromise]), safetyCap]).then(
       () => {
         if (!mounted) return;
         ready = true;
