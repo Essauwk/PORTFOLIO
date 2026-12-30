@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { useSiteContent } from '../data/siteContent';
+import { LogoME } from './icons';
 import '../styles/contact.css';
 
 export function ContactSection() {
@@ -7,23 +8,51 @@ export function ContactSection() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState('');
   const btnRef = useRef<HTMLButtonElement>(null);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (sending) return;
     if (!name.trim() || !email.trim() || !message.trim()) {
       setError('Please fill in your name, email, and message.');
       return;
     }
     setError('');
-    setSent(true);
-    window.setTimeout(() => {
+    setSending(true);
+    const recipient = (contact.email || 'm.ahmed2219@nu.edu.eg').trim();
+    try {
+      const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(recipient)}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          message: message.trim(),
+          _replyto: email.trim(),
+          _subject: `Portfolio Contact from ${name.trim()}`,
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      });
+      if (!res.ok) throw new Error('Submission failed');
+      setSent(true);
       setName('');
       setEmail('');
       setMessage('');
-    }, 350);
+    } catch {
+      const subject = encodeURIComponent(`Portfolio Contact from ${name.trim()}`);
+      const body = encodeURIComponent(`Name: ${name.trim()}\nEmail: ${email.trim()}\n\n${message.trim()}`);
+      window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
+      setSent(true);
+    } finally {
+      setSending(false);
+    }
   };
 
   // Subtle magnetic hover micro-interaction on the Send Message button
@@ -200,20 +229,39 @@ export function ContactSection() {
               <span className="contact-ed__find-label">FIND ME ON</span>
               <span className="contact-ed__find-line" aria-hidden="true" />
               <div className="contact-ed__socials">
-                <a href={contact.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-                  <svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
-                    <path d="M9 1.5a7.5 7.5 0 0 0-2.37 14.62c.38.07.52-.16.52-.36v-1.28c-2.1.46-2.54-1.01-2.54-1.01-.34-.88-.84-1.11-.84-1.11-.69-.47.05-.46.05-.46.76.05 1.16.78 1.16.78.68 1.16 1.77.82 2.2.63.07-.49.26-.82.48-1.01-1.68-.19-3.44-.84-3.44-3.73 0-.82.3-1.5.78-2.03-.08-.19-.34-.96.07-2 0 0 .64-.2 2.08.78a7.2 7.2 0 0 1 3.78 0c1.44-.98 2.08-.78 2.08-.78.41 1.04.15 1.81.07 2 .49.53.78 1.21.78 2.03 0 2.9-1.77 3.54-3.45 3.73.27.24.51.7.51 1.42v2.1c0 .2.14.44.52.36A7.5 7.5 0 0 0 9 1.5Z" />
-                  </svg>
-                </a>
-                <a href={contact.linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
-                  in
-                </a>
-                <a href={contact.behanceUrl} target="_blank" rel="noopener noreferrer" aria-label="Behance">
-                  Bē
-                </a>
-                <a href={contact.xUrl} target="_blank" rel="noopener noreferrer" aria-label="X">
-                  𝕏
-                </a>
+                {contact.githubUrl && (
+                  <a href={contact.githubUrl} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                    <svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+                      <path d="M9 1.5a7.5 7.5 0 0 0-2.37 14.62c.38.07.52-.16.52-.36v-1.28c-2.1.46-2.54-1.01-2.54-1.01-.34-.88-.84-1.11-.84-1.11-.69-.47.05-.46.05-.46.76.05 1.16.78 1.16.78.68 1.16 1.77.82 2.2.63.07-.49.26-.82.48-1.01-1.68-.19-3.44-.84-3.44-3.73 0-.82.3-1.5.78-2.03-.08-.19-.34-.96.07-2 0 0 .64-.2 2.08.78a7.2 7.2 0 0 1 3.78 0c1.44-.98 2.08-.78 2.08-.78.41 1.04.15 1.81.07 2 .49.53.78 1.21.78 2.03 0 2.9-1.77 3.54-3.45 3.73.27.24.51.7.51 1.42v2.1c0 .2.14.44.52.36A7.5 7.5 0 0 0 9 1.5Z" />
+                    </svg>
+                  </a>
+                )}
+                {contact.linkedinUrl && (
+                  <a href={contact.linkedinUrl} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+                    in
+                  </a>
+                )}
+                {contact.behanceUrl && (
+                  <a href={contact.behanceUrl} target="_blank" rel="noopener noreferrer" aria-label="Behance">
+                    Bē
+                  </a>
+                )}
+                {contact.facebookUrl && (
+                  <a href={contact.facebookUrl} target="_blank" rel="noopener noreferrer" aria-label="Facebook">
+                    <svg viewBox="0 0 18 18" fill="currentColor" aria-hidden="true">
+                      <path d="M10.4 16.5V9.7h2.3l.35-2.65H10.4V5.35c0-.77.22-1.3 1.32-1.3h1.41V1.68c-.24-.03-1.09-.1-2.07-.1-2.05 0-3.45 1.25-3.45 3.55v1.92H5.3V9.7h2.31v6.8h2.79Z" />
+                    </svg>
+                  </a>
+                )}
+                {contact.instagramUrl && (
+                  <a href={contact.instagramUrl} target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                    <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                      <rect x="2.2" y="2.2" width="13.6" height="13.6" rx="3.8" stroke="currentColor" strokeWidth="1.5" />
+                      <circle cx="9" cy="9" r="3.2" stroke="currentColor" strokeWidth="1.5" />
+                      <circle cx="13.1" cy="4.9" r="0.95" fill="currentColor" />
+                    </svg>
+                  </a>
+                )}
               </div>
             </div>
           </div>
@@ -321,10 +369,11 @@ export function ContactSection() {
               ref={btnRef}
               type="submit"
               className="contact-ed__submit"
+              disabled={sending}
               onMouseMove={handleBtnMove}
               onMouseLeave={handleBtnLeave}
             >
-              <span>{sent ? 'Message Sent' : 'Send Message'}</span>
+              <span>{sending ? 'Sending...' : sent ? 'Message Sent' : 'Send Message'}</span>
               <svg viewBox="0 0 16 12" fill="none" aria-hidden="true">
                 <path d="M1 6h13.5M9.5 1.5 14.5 6l-5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
@@ -335,9 +384,9 @@ export function ContactSection() {
         {/* MINIMAL EDITORIAL FOOTER */}
         <footer className="contact-ed__footer">
           <div className="contact-ed__brand">
-            <strong className="contact-ed__me">
-              ME<span>.</span>
-            </strong>
+            <a href="#top" className="contact-ed__me-sig" aria-label="Mahmoud Essa — Back to top">
+              <LogoME />
+            </a>
             <span className="contact-ed__brand-sep" aria-hidden="true" />
             <span className="contact-ed__copy">{contact.copyright}</span>
           </div>

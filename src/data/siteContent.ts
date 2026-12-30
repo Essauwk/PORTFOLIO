@@ -156,7 +156,9 @@ export interface SiteContent {
     githubUrl: string;
     linkedinUrl: string;
     behanceUrl: string;
-    xUrl: string;
+    facebookUrl: string;
+    instagramUrl: string;
+    xUrl?: string;
     copyright: string;
     creditName: string;
   };
@@ -379,15 +381,16 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     titleLine1: "Let's Build",
     titleLine2: 'Something Great.',
     intro: "Have a project in mind, a collaboration opportunity, or just want to say hi? I'm always open to new ideas and interesting conversations.",
-    email: 'mahmoudessa@gmail.com',
+    email: 'm.ahmed2219@nu.edu.eg',
     location: 'Cairo, Egypt',
     responseTime: 'Usually within 24h',
     availability: 'Available for new opportunities',
     githubUrl: 'https://github.com/Essauwk',
     linkedinUrl: 'https://linkedin.com',
     behanceUrl: 'https://www.behance.net/essama10',
-    xUrl: 'https://x.com',
-    copyright: '© 2025 Mahmoud Essa. All rights reserved.',
+    facebookUrl: 'https://facebook.com',
+    instagramUrl: 'https://instagram.com',
+    copyright: '© 2026 Mahmoud Essa. All rights reserved.',
     creditName: 'Mahmoud Essa',
   },
 };

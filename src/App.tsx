@@ -188,11 +188,23 @@ export default function App() {
 
     const vs = { target: 0, pos: 0, tween: null as gsap.core.Tween | null };
     const clampS = (v: number) => Math.min(maxScroll, Math.max(0, v));
-    const inNativeScroll = (t: EventTarget | null) =>
-      !!(t as HTMLElement | null)?.closest?.('.proj-journey-overlay, [data-native-scroll]');
+    const shouldUseNativeScroll = (t: EventTarget | null, dy: number) => {
+      const node = t as HTMLElement | null;
+      if (!node?.closest) return false;
+      // Fullscreen overlays/modals always keep their own native scroll
+      if (node.closest('.proj-journey-overlay, .pd-overlay, .all-proj-overlay')) return true;
+      const scroller = node.closest<HTMLElement>('[data-native-scroll]');
+      if (!scroller) return false;
+      // If the container doesn't actually overflow vertically (e.g. Desktop Contact), let 3D virtual scroll run!
+      const canScroll = scroller.scrollHeight > scroller.clientHeight + 2;
+      if (!canScroll) return false;
+      // At top of scrollable container & scrolling UP -> hand back to 3D virtual scroll so user can scroll back!
+      if (dy < 0 && scroller.scrollTop <= 1) return false;
+      return true;
+    };
 
     const onWheel = (e: WheelEvent) => {
-      if (e.ctrlKey || inNativeScroll(e.target)) return;
+      if (e.ctrlKey || shouldUseNativeScroll(e.target, e.deltaY)) return;
       if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // horizontal gestures belong to the carousel
       e.preventDefault();
       vs.tween?.kill();
@@ -206,11 +218,15 @@ export default function App() {
       touchY = e.touches[0].clientY;
     };
     const onTouchMove = (e: TouchEvent) => {
-      if (inNativeScroll(e.target)) return;
+      const y = e.touches[0].clientY;
+      const dy = touchY - y;
+      if (shouldUseNativeScroll(e.target, dy)) {
+        touchY = y;
+        return;
+      }
       e.preventDefault();
       vs.tween?.kill();
-      const y = e.touches[0].clientY;
-      vs.target = clampS(vs.target + (touchY - y) * 1.9);
+      vs.target = clampS(vs.target + dy * 1.9);
       touchY = y;
     };
     const onKey = (e: KeyboardEvent) => {

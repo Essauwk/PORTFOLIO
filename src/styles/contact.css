@@ -472,6 +472,18 @@
   gap: 14px;
 }
 
+.contact-ed__me-sig {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+}
+
+.contact-ed__me-sig .logo-me {
+  height: 28px;
+  width: auto;
+  display: block;
+}
+
 .contact-ed__me {
   font-size: 18px;
   font-weight: 800;

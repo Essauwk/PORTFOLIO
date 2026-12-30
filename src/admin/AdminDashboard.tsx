@@ -1709,6 +1709,26 @@ export function AdminDashboard() {
               <h2>Contact &amp; Final Station</h2>
               <div className="adm-row-2">
                 <label className="adm-field">
+                  <span>Eyebrow Label</span>
+                  <input
+                    className="adm-input"
+                    value={content.contact.eyebrow}
+                    onChange={(e) => update((p) => ({ ...p, contact: { ...p.contact, eyebrow: e.target.value } }))}
+                  />
+                </label>
+                <label className="adm-field">
+                  <span>Availability Status</span>
+                  <input
+                    className="adm-input"
+                    value={content.contact.availability}
+                    onChange={(e) =>
+                      update((p) => ({ ...p, contact: { ...p.contact, availability: e.target.value } }))
+                    }
+                  />
+                </label>
+              </div>
+              <div className="adm-row-2">
+                <label className="adm-field">
                   <span>Headline Line 1</span>
                   <input
                     className="adm-input"
@@ -1738,7 +1758,7 @@ export function AdminDashboard() {
 
               <div className="adm-row-3">
                 <label className="adm-field">
-                  <span>Email</span>
+                  <span>Email (Contact Form Recipient)</span>
                   <input
                     className="adm-input"
                     value={content.contact.email}
@@ -1765,6 +1785,7 @@ export function AdminDashboard() {
                 </label>
               </div>
 
+              <h3>Social Links</h3>
               <div className="adm-row-2">
                 <label className="adm-field">
                   <span>GitHub URL</span>
@@ -1785,7 +1806,7 @@ export function AdminDashboard() {
                   />
                 </label>
               </div>
-              <div className="adm-row-2">
+              <div className="adm-row-3">
                 <label className="adm-field">
                   <span>Behance URL</span>
                   <input
@@ -1795,11 +1816,45 @@ export function AdminDashboard() {
                   />
                 </label>
                 <label className="adm-field">
-                  <span>X (Twitter) URL</span>
+                  <span>Facebook URL</span>
                   <input
                     className="adm-input"
-                    value={content.contact.xUrl}
-                    onChange={(e) => update((p) => ({ ...p, contact: { ...p.contact, xUrl: e.target.value } }))}
+                    value={content.contact.facebookUrl || ''}
+                    onChange={(e) =>
+                      update((p) => ({ ...p, contact: { ...p.contact, facebookUrl: e.target.value } }))
+                    }
+                  />
+                </label>
+                <label className="adm-field">
+                  <span>Instagram URL</span>
+                  <input
+                    className="adm-input"
+                    value={content.contact.instagramUrl || ''}
+                    onChange={(e) =>
+                      update((p) => ({ ...p, contact: { ...p.contact, instagramUrl: e.target.value } }))
+                    }
+                  />
+                </label>
+              </div>
+
+              <h3>Footer</h3>
+              <div className="adm-row-2">
+                <label className="adm-field">
+                  <span>Copyright Text</span>
+                  <input
+                    className="adm-input"
+                    value={content.contact.copyright}
+                    onChange={(e) => update((p) => ({ ...p, contact: { ...p.contact, copyright: e.target.value } }))}
+                  />
+                </label>
+                <label className="adm-field">
+                  <span>Credit Name</span>
+                  <input
+                    className="adm-input"
+                    value={content.contact.creditName}
+                    onChange={(e) =>
+                      update((p) => ({ ...p, contact: { ...p.contact, creditName: e.target.value } }))
+                    }
                   />
                 </label>
               </div>
