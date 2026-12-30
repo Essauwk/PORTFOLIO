@@ -9,6 +9,7 @@ import {
   persistToProjectDisk,
   resetSiteContent,
   saveSiteContent,
+  syncRemoteSiteContent,
   uploadMediaFile,
   type CareerMilestoneItem,
   type ClientItem,
@@ -82,6 +83,14 @@ export function AdminDashboard() {
   const [saving, setSaving] = useState(false);
   const [uploadingField, setUploadingField] = useState<string | null>(null);
   const importRef = useRef<HTMLInputElement>(null);
+
+  // Sync latest published /site-content.json when Admin opens so edits never start from stale defaults
+  useEffect(() => {
+    syncRemoteSiteContent().then((latest) => {
+      setContent(latest);
+      setSelectedProjId((cur) => cur || latest.projects[0]?.id || '');
+    });
+  }, []);
 
   // Unlock body scroll inside the standalone Admin page
   useEffect(() => {
@@ -221,11 +230,11 @@ export function AdminDashboard() {
     if (!file) return;
     setUploadingField(fieldKey);
     try {
-      const url = await uploadMediaFile(file);
+      const url = await uploadMediaFile(file, ADMIN_PASS);
       onUrl(url);
       flash(`Uploaded ${file.name} -> ${url}`);
-    } catch {
-      flash('Upload failed');
+    } catch (err) {
+      flash(err instanceof Error ? err.message : 'Upload failed');
     } finally {
       setUploadingField(null);
     }
@@ -241,15 +250,15 @@ export function AdminDashboard() {
     try {
       const uploaded: string[] = [];
       for (const file of Array.from(files)) {
-        const url = await uploadMediaFile(file);
+        const url = await uploadMediaFile(file, ADMIN_PASS);
         if (url) uploaded.push(url);
       }
       if (uploaded.length > 0) {
         onUrls(uploaded);
         flash(`Uploaded ${uploaded.length} file${uploaded.length > 1 ? 's' : ''}`);
       }
-    } catch {
-      flash('Upload failed');
+    } catch (err) {
+      flash(err instanceof Error ? err.message : 'Upload failed');
     } finally {
       setUploadingField(null);
     }

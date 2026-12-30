@@ -682,6 +682,14 @@ export function ProjectDetailJourney({
             )}
           </footer>
 
+          {/* Subtle Confidentiality / NDA Info Note on All Project Details */}
+          <div className="pd-nda-note" role="note" aria-label="Confidentiality notice">
+            <span className="pd-nda-note__ic" aria-hidden="true">i</span>
+            <span>
+              Some visuals, client data, or details may appear blurred or limited due to NDA and confidentiality agreements.
+            </span>
+          </div>
+
           {/* Bottom Hairline Accent with Center Diamond */}
           <div className="pd-footer-rule" aria-hidden="true">
             <span className="pd-footer-rule__line pd-footer-rule__line--l" />

@@ -524,28 +524,122 @@ export async function persistToProjectDisk(
   };
 }
 
-/** Upload an image/video file to public/uploads/ (dev server) or encode as Data URL fallback */
-export async function uploadMediaFile(file: File): Promise<string> {
-  try {
-    const res = await fetch(`/api/cms/upload?name=${encodeURIComponent(file.name)}`, {
-      method: 'POST',
-      headers: { 'Content-Type': file.type || 'application/octet-stream' },
-      body: file,
-    });
-    if (res.ok) {
-      const json = (await res.json()) as { url?: string };
-      if (json.url) return json.url;
-    }
-  } catch {
-    /* fallback to Data URL below */
-  }
+/** Compress an image file client-side into crisp WebP so uploads stay fast & well under Vercel limits */
+async function compressImageToWebp(file: File): Promise<{ fileName: string; base64: string; dataUrl: string }> {
+  const bitmap = await createImageBitmap(file);
+  const maxDim = 1600;
+  const scale = Math.min(1, maxDim / Math.max(bitmap.width, bitmap.height));
+  const w = Math.max(1, Math.round(bitmap.width * scale));
+  const h = Math.max(1, Math.round(bitmap.height * scale));
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  if (ctx) ctx.drawImage(bitmap, 0, 0, w, h);
+  bitmap.close?.();
 
-  return await new Promise<string>((resolve, reject) => {
+  const dataUrl = canvas.toDataURL('image/webp', 0.84);
+  const base64 = dataUrl.split(',')[1] || '';
+  const stem = file.name.replace(/\.[^.]+$/, '');
+  return { fileName: `${stem}.webp`, base64, dataUrl };
+}
+
+function readFileAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(String(reader.result || ''));
     reader.onerror = () => reject(new Error('Failed to read file'));
     reader.readAsDataURL(file);
   });
+}
+
+/** Upload an image/video file to GitHub/public/uploads via Vercel /api/cms-upload (or local dev middleware) */
+export async function uploadMediaFile(file: File, password = ''): Promise<string> {
+  const isImage = file.type.startsWith('image/');
+  const isVideo = file.type.startsWith('video/');
+
+  // 1. Try local Vite dev server upload endpoint first (when running locally)
+  if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+    try {
+      const res = await fetch(`/api/cms/upload?name=${encodeURIComponent(file.name)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': file.type || 'application/octet-stream' },
+        body: file,
+      });
+      if (res.ok) {
+        const json = (await res.json()) as { url?: string };
+        if (json.url) return json.url;
+      }
+    } catch {
+      /* continue to Vercel endpoint */
+    }
+  }
+
+  // 2. Prepare payload (compress images to WebP; guard video size against Vercel 4.5MB body cap)
+  let fileName = file.name;
+  let base64 = '';
+  let fallbackDataUrl = '';
+
+  if (isImage) {
+    const compressed = await compressImageToWebp(file);
+    fileName = compressed.fileName;
+    base64 = compressed.base64;
+    fallbackDataUrl = compressed.dataUrl;
+  } else {
+    if (isVideo && file.size > 3.1 * 1024 * 1024) {
+      throw new Error(
+        'Video is larger than 3 MB (Vercel upload limit). Compress it or paste a direct video URL / add to public/projects/videos/.'
+      );
+    }
+    const dataUrl = await readFileAsDataUrl(file);
+    base64 = dataUrl.split(',')[1] || '';
+    fallbackDataUrl = dataUrl;
+  }
+
+  // 3. Upload to Vercel /api/cms-upload -> commits to GitHub public/uploads/ so all devices receive it!
+  try {
+    const res = await fetch('/api/cms-upload', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password, fileName, base64 }),
+    });
+    const json = (await res.json().catch(() => ({}))) as { ok?: boolean; url?: string; error?: string };
+    if (res.ok && json.ok && json.url) {
+      return json.url;
+    }
+    if (json.error) {
+      throw new Error(json.error);
+    }
+  } catch (err) {
+    if (window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      throw err instanceof Error ? err : new Error('Upload failed');
+    }
+  }
+
+  return fallbackDataUrl;
+}
+
+/** Fetch latest published /site-content.json from server and sync into memory + localStorage if newer */
+export async function syncRemoteSiteContent(): Promise<SiteContent> {
+  try {
+    const r = await fetch(`/site-content.json?v=${Date.now()}`, { cache: 'no-store' });
+    if (r.ok) {
+      const json = await r.json();
+      if (json && typeof json === 'object' && Object.keys(json).length > 0) {
+        const localRaw = localStorage.getItem(STORAGE_KEY);
+        const localTs = localRaw ? Number(JSON.parse(localRaw)?._publishedAt || 0) : 0;
+        const remoteTs = Number((json as { _publishedAt?: number })._publishedAt || 0);
+        if (!localRaw || remoteTs >= localTs) {
+          const merged = deepMerge(DEFAULT_SITE_CONTENT, json);
+          saveSiteContent(merged);
+          return merged;
+        }
+      }
+    }
+  } catch {
+    /* ignore network error */
+  }
+  return cachedContent;
 }
 
 /** React hook that subscribes to live CMS updates across tabs & local edits */
@@ -556,19 +650,7 @@ export function useSiteContent(): SiteContent {
     // Always fetch published public/site-content.json on startup; if it's newer than localStorage (or no localStorage), sync it!
     if (!fetchedPublicJson) {
       fetchedPublicJson = true;
-      fetch(`/site-content.json?v=${Date.now()}`, { cache: 'no-store' })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((json) => {
-          if (!json || typeof json !== 'object' || Object.keys(json).length === 0) return;
-          const localRaw = localStorage.getItem(STORAGE_KEY);
-          const localTs = localRaw ? Number(JSON.parse(localRaw)?._publishedAt || 0) : 0;
-          const remoteTs = Number((json as { _publishedAt?: number })._publishedAt || 0);
-          if (!localRaw || remoteTs >= localTs) {
-            cachedContent = deepMerge(DEFAULT_SITE_CONTENT, json);
-            window.dispatchEvent(new CustomEvent(CMS_EVENT));
-          }
-        })
-        .catch(() => {});
+      void syncRemoteSiteContent();
     }
 
     const sync = () => {
