@@ -759,31 +759,48 @@ export default function App() {
           ))}
         </nav>
 
-        {/* Compact Bottom-Right Next-Page Quick Navigator + Subtle Scroll Guide */}
+        {/* Cinematic Scroll / Swipe Guide (fades out once user starts exploring) */}
+        {preloaderDone && showGuide && (
+          <div className="scroll-guide-hud" aria-hidden="true">
+            <span className="scroll-guide-hud__line scroll-guide-hud__line--l" />
+            <span className="scroll-guide-hud__icon">
+              <span className="scroll-guide-hud__wheel" />
+            </span>
+            <span className="scroll-guide-hud__text">
+              <span className="scroll-guide-hud__desk">SCROLL TO EXPLORE · OR SKIP RIGHT</span>
+              <span className="scroll-guide-hud__mob">SWIPE UP TO EXPLORE</span>
+            </span>
+            <span className="scroll-guide-hud__chevrons">
+              <i />
+              <i />
+            </span>
+            <span className="scroll-guide-hud__line scroll-guide-hud__line--r" />
+          </div>
+        )}
+
+        {/* Minimal Architectural Bottom-Right Page Skip Control */}
         {preloaderDone && (
-          <div className="quick-nav-dock">
-            {showGuide && (
-              <span className="quick-nav-guide" aria-hidden="true">
-                <span className="quick-nav-guide__desk">Scroll to explore 3D journey</span>
-                <span className="quick-nav-guide__mob">Swipe up to explore 3D journey</span>
-              </span>
-            )}
-            <button
-              type="button"
-              className={`quick-next-btn ${nextNav.isTop ? 'is-top' : ''}`}
-              onClick={() => nextPageRef.current()}
-              aria-label={nextNav.isTop ? 'Back to top' : `Jump to ${nextNav.label}`}
-            >
-              <span>{nextNav.isTop ? 'Top' : nextNav.label}</span>
-              <svg viewBox="0 0 12 12" fill="none" aria-hidden="true">
+          <button
+            type="button"
+            className={`quick-skip ${nextNav.isTop ? 'is-top' : ''}`}
+            onClick={() => nextPageRef.current()}
+            aria-label={nextNav.isTop ? 'Back to top' : `Skip to ${nextNav.label}`}
+          >
+            <span className="quick-skip__bar" aria-hidden="true" />
+            <span className="quick-skip__meta">
+              <span className="quick-skip__k">{nextNav.isTop ? 'RESTART' : 'NEXT'}</span>
+              <span className="quick-skip__v">{nextNav.isTop ? 'Top' : nextNav.label}</span>
+            </span>
+            <span className="quick-skip__ic" aria-hidden="true">
+              <svg viewBox="0 0 12 12" fill="none">
                 {nextNav.isTop ? (
                   <path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                 ) : (
                   <path d="M6 2v8M2.5 6.5 6 10l3.5-3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                 )}
               </svg>
-            </button>
-          </div>
+            </span>
+          </button>
         )}
 
       </main>

@@ -498,7 +498,8 @@ function placePage(
   W: number,
   H: number,
   maxScale: number,
-  gate: boolean
+  gate: boolean,
+  snapFull = false
 ): PanelResult {
   if (!el) return { shown: false, live: false };
   let ok = gate;
@@ -524,9 +525,9 @@ function placePage(
   }
   el.style.visibility = 'visible';
   el.style.transformOrigin = '0 0';
-  const css = err < 8 ? 'none' : homography(_pts, W, H);
+  const css = (snapFull && err < 60) || err < 24 ? 'none' : homography(_pts, W, H);
   el.style.transform = css ?? 'none';
-  return { shown: true, live: err < 26 && scale < 1.7 };
+  return { shown: true, live: (snapFull && err < 60) || (err < 28 && scale < 1.7) };
 }
 
 /* ------------------------------ camera rig -------------------------------- */
@@ -785,7 +786,7 @@ function JourneyRig({ headset }: { headset: React.RefObject<THREE.Group | null> 
     const macWp = Math.min(m.w, m.h * aspect);
     quadFrom(m.C, m.right, m.up, macWp, macWp / aspect, macQ.current);
     const projGate = worldVisible && bt <= 0.145;
-    const proj = placePage(cam, dom.current.proj, macQ.current, W, H, 1.8, projGate);
+    const proj = placePage(cam, dom.current.proj, macQ.current, W, H, 1.8, projGate, st.inProjectsHold);
     if (dom.current.projWrap) {
       if (st.heroExit < 0.999) {
         const topPct = ((1 - easeIO(st.heroExit)) * 100).toFixed(2);
