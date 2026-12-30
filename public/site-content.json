@@ -147,7 +147,7 @@
         "Software",
         "Web"
       ],
-      "image": "/projects/real/alamia-app.webp",
+      "image": "/uploads/1798657576123-alalamia-express_-find-it-on-time.webp",
       "video": "/projects/videos/alamia-app.mp4",
       "accent": "orange",
       "glowPrimary": "#ff9018",
@@ -164,7 +164,11 @@
         "C# / TypeScript",
         "Real-Time UI",
         "Interactive Hardware"
-      ]
+      ],
+      "images": [
+        "/uploads/1798657576123-alalamia-express_-find-it-on-time.webp"
+      ],
+      "gallery": []
     },
     {
       "id": "alamia-scratch",
@@ -2446,5 +2450,5 @@
     "creditName": "Mahmoud Essa",
     "xUrl": "https://x.com"
   },
-  "_publishedAt": 1798657552197
+  "_publishedAt": 1798657583391
 }
