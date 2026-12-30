@@ -861,31 +861,14 @@ function JourneyRig({ headset }: { headset: React.RefObject<THREE.Group | null> 
   return null;
 }
 
-/* --------------------- zone-tracking studio lighting --------------------- */
+/* --------------------- lightweight static studio lighting ---------------- */
 function StudioLights() {
-  const keyRef = useRef<THREE.PointLight>(null);
-  const amberRef = useRef<THREE.PointLight>(null);
-  const cyanRef = useRef<THREE.PointLight>(null);
-  const fwdRef = useRef(new THREE.Vector3());
-  const rightRef = useRef(new THREE.Vector3());
-
-  useFrame(({ camera }) => {
-    const p = camera.position;
-    const fwd = fwdRef.current.set(0, 0, -1).applyQuaternion(camera.quaternion);
-    const right = rightRef.current.set(1, 0, 0).applyQuaternion(camera.quaternion);
-    if (keyRef.current) keyRef.current.position.set(p.x + fwd.x * 5, p.y + 4.5, p.z + fwd.z * 5);
-    if (amberRef.current) amberRef.current.position.set(p.x + fwd.x * 5 - right.x * 8, p.y + 2.2, p.z + fwd.z * 5 - right.z * 8);
-    if (cyanRef.current) cyanRef.current.position.set(p.x + fwd.x * 5 + right.x * 8, p.y + 2.2, p.z + fwd.z * 5 + right.z * 8);
-  });
-
+  // All 5 architectural halls already have baked vertex lighting; keep lights static for 60fps on Laptop & Mobile
   return (
     <>
-      <ambientLight intensity={0.45} color="#a8c6e8" />
-      <hemisphereLight args={['#94c8f8', '#141e2e', 0.88]} />
-      <directionalLight position={[30, 42, 24]} intensity={1.25} color="#dceeff" />
-      <pointLight ref={keyRef} position={[0, 6.5, 16]} intensity={65} color="#dceeff" distance={48} decay={2} />
-      <pointLight ref={amberRef} position={[-8, 4.0, 12]} intensity={18} color={AMBER} distance={26} decay={2} />
-      <pointLight ref={cyanRef} position={[8, 4.0, 12]} intensity={20} color={CYAN} distance={26} decay={2} />
+      <ambientLight intensity={0.62} color="#b8d4f2" />
+      <hemisphereLight args={['#a4d2ff', '#162234', 0.95]} />
+      <directionalLight position={[24, 38, 22]} intensity={1.35} color="#e2f0ff" />
     </>
   );
 }
@@ -902,12 +885,11 @@ function FrameloopGate() {
   const setFrameloop = useThree((s) => s.setFrameloop);
   const invalidate = useThree((s) => s.invalidate);
   useEffect(() => {
-    const t0 = performance.now();
     let last: boolean | null = null;
     const id = setInterval(() => {
-      // Pause outer 3D world completely while fullscreen inside Projects Gallery (saves 50% GPU!)
+      // Zero GPU usage while on Hero OR while fullscreen inside Projects Gallery!
       const inProjectsFullscreen = portalJourneyState.inProjectsHold && portalJourneyState.live.projects;
-      const on = (portalJourneyState.active && !inProjectsFullscreen) || performance.now() - t0 < 4000;
+      const on = portalJourneyState.active && !inProjectsFullscreen;
       if (on !== last) {
         last = on;
         setFrameloop(on ? 'always' : 'never');
@@ -993,9 +975,9 @@ export function PortalJourney3D() {
   return (
     <div className="portal-3d-layer" aria-hidden="true">
       <Canvas
-        shadows={!IS_MOBILE_GPU}
+        shadows={false}
         style={{ pointerEvents: 'none' }}
-        dpr={IS_MOBILE_GPU ? [1.25, 1.75] : [1, 1.5]}
+        dpr={IS_MOBILE_GPU ? [1, 1.35] : [1, 1.25]}
         camera={{ fov: FOV_BASE, near: 0.05, far: 320, position: [0, 2, 24.5] }}
         gl={{
           antialias: true,
@@ -1011,7 +993,7 @@ export function PortalJourney3D() {
         <EnvIntensity />
         <FrameloopGate />
         <StudioLights />
-        <Environment resolution={IS_MOBILE_GPU ? 64 : 256} frames={1}>
+        <Environment resolution={64} frames={1}>
           <Lightformer form="rect" intensity={3.0} color="#d6eeff" position={[0, 14, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[28, 12, 1]} />
           <Lightformer form="rect" intensity={1.3} color="#ff9a3c" position={[-18, 5, 0]} rotation={[0, Math.PI / 2, 0]} scale={[20, 7, 1]} />
           <Lightformer form="rect" intensity={1.4} color="#18dcff" position={[18, 5, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[20, 7, 1]} />

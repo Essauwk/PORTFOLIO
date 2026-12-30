@@ -27,8 +27,8 @@ export class FrameSequence {
 
   constructor(readonly canvas: HTMLCanvasElement) {
     this.mobile = isMobileDevice();
-    // On mobile/iOS Safari, 512x512 cuts decoded RGBA RAM by 4.5x (prevents WebKit OOM crash)
-    this.dim = this.mobile ? 512 : 1080;
+    // On mobile/iOS Safari, 480x480 keeps total decoded RAM ~125MB (zero Safari OOM crash, crisp cube)
+    this.dim = this.mobile ? 480 : 1080;
     canvas.width = this.dim;
     canvas.height = this.dim;
     this.ctx = canvas.getContext('2d', { alpha: false })!;
@@ -67,8 +67,8 @@ export class FrameSequence {
 
   /** Load frames: loads initial scrub range first, then streams the rest in parallel workers. */
   async load(from: number, to: number, onProgress?: (done: number) => void, concurrency = 4): Promise<void> {
-    // On mobile, stride by 3 frames (~96 total instead of 287) -> 14x less RAM on iPhone Safari
-    const step = this.mobile ? 3 : 1;
+    // On mobile, stride by 2 frames (~144 total instead of 287) -> smooth scrubbing + ~125MB RAM on iPhone
+    const step = this.mobile ? 2 : 1;
     const queue: number[] = [];
     for (let i = from; i < to; i += step) {
       if (!this.bitmaps[i]) queue.push(i);
@@ -123,25 +123,27 @@ export class FrameSequence {
   /** Draw a (fractional) frame position; smoothstepped sub-frame cross-fade for 120fps silky scrubbing. */
   draw(frame: number) {
     const f = Math.max(0, Math.min(FRAME_COUNT - 1, frame));
-    const i0 = Math.floor(f);
-    const frac = f - i0;
+    const step = this.mobile ? 2 : 1;
+    const k0 = Math.floor(f / step) * step;
+    const k1 = Math.min(FRAME_COUNT - 1, k0 + step);
+    const frac = k1 > k0 ? (f - k0) / (k1 - k0) : 0;
     // Smoothstep S-curve for sub-frame blending with 256-level precision
     const s = frac * frac * (3 - 2 * frac);
     const a = Math.round(s * 256) / 256;
-    const key = `${i0}:${a}`;
+    const key = `${k0}:${a}`;
     if (key === this.key) return;
 
-    const b0 = this.bitmaps[i0] ?? this.nearest(i0);
+    const b0 = this.bitmaps[k0] ?? this.nearest(k0);
     if (!b0) return;
     this.key = key;
 
     this.ctx.globalAlpha = 1;
     this.ctx.drawImage(b0, 0, 0, this.dim, this.dim);
 
-    const b1 = a > 0.004 && i0 + 1 < FRAME_COUNT ? (this.bitmaps[i0 + 1] ?? null) : null;
-    if (b1) {
+    const b1 = a > 0.004 && k1 !== k0 ? (this.bitmaps[k1] ?? null) : null;
+    if (b1 && b1 !== b0) {
       this.ctx.globalAlpha = a;
-      this.ctx.drawImage(b1, 0, 0, 1080, 1080);
+      this.ctx.drawImage(b1, 0, 0, this.dim, this.dim);
       this.ctx.globalAlpha = 1;
     }
   }

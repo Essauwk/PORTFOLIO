@@ -541,7 +541,7 @@ export function ProjectsGallery3D({
       {mountCanvas && (
         <Canvas
           frameloop="never"
-          dpr={IS_MOBILE_GALLERY ? [1.35, 1.85] : [1, 1.5]}
+          dpr={IS_MOBILE_GALLERY ? [1.15, 1.5] : [1, 1.35]}
           camera={{ fov: 44, near: 0.1, far: 180, position: [0, 1.75, -0.8] }}
           gl={{
             antialias: true,
@@ -556,7 +556,7 @@ export function ProjectsGallery3D({
           <color attach="background" args={['#080d16']} />
           <ambientLight intensity={0.55} color="#b4d2f0" />
           <hemisphereLight args={['#a4d2ff', '#121b2b', 0.85]} />
-          <Environment resolution={128} frames={1}>
+          <Environment resolution={64} frames={1}>
             <Lightformer form="rect" intensity={2.2} color="#d6eeff" position={[0, 12, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[20, 10, 1]} />
             <Lightformer form="rect" intensity={1.4} color="#ff9233" position={[-12, 4, 0]} rotation={[0, Math.PI / 2, 0]} scale={[14, 5, 1]} />
             <Lightformer form="rect" intensity={1.6} color="#18dcff" position={[12, 4, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[14, 5, 1]} />

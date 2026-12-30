@@ -878,6 +878,12 @@
   opacity: 1;
 }
 
+/* Eliminating per-frame backdrop-filter GPU blur passes inside matrix3d-projected 3D panels boosts FPS massively */
+.world-panel * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 .world-panel > .projects-sec {
   background-color: #02050c;
 }
