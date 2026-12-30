@@ -108,10 +108,10 @@ export function ProjectsSection() {
         sub.style.visibility = opacity > 0.01 ? 'inherit' : 'hidden';
       }
 
-      // Top-right button retracts cleanly upward as we finish project 08/08 (p: 0.90 -> 0.945)
+      // Top-right button retracts cleanly upward as we finish the last gallery project (p: 0.83 -> 0.87)
       const topBtn = topExploreRef.current;
       if (topBtn) {
-        const hideRaw = Math.max(0, Math.min(1, (p - 0.9) / 0.045));
+        const hideRaw = Math.max(0, Math.min(1, (p - 0.83) / 0.04));
         const hide = hideRaw * hideRaw * (3 - 2 * hideRaw);
         const op = inGallery ? 1 - hide : 0;
         topBtn.style.opacity = op.toFixed(3);
@@ -120,10 +120,10 @@ export function ProjectsSection() {
         topBtn.style.pointerEvents = op > 0.2 ? '' : 'none';
       }
 
-      // Center doorway CTA emerges from deep inside the exit room ONLY while inside the Projects gallery (p: 0.945 -> 0.995)
+      // Center doorway CTA emerges smoothly at p: 0.86 -> 0.91 and holds centered [0.91 -> 1.0] before leaving the room
       const centerBtn = centerExploreRef.current;
       if (centerBtn) {
-        const showRaw = inGallery ? Math.max(0, Math.min(1, (p - 0.945) / 0.05)) : 0;
+        const showRaw = inGallery ? Math.max(0, Math.min(1, (p - 0.86) / 0.05)) : 0;
         const show = showRaw * showRaw * (3 - 2 * showRaw);
         const sc = 0.72 + show * 0.56;
         const blur = (1 - show) * 10;

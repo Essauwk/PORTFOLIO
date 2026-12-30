@@ -337,7 +337,9 @@ function GalleryCameraRig({
     }
     const p = smoothP.current;
 
-    const normP = THREE.MathUtils.clamp((p - 0.04) / 0.9, 0, 1);
+    // Finish walking through all N projects by p=0.84, glide into exit doorway [0.84..0.91],
+    // then hold comfortably in the exit doorway [0.91..1.0] so "EXPLORE ALL PROJECTS" stays centered & clickable!
+    const normP = THREE.MathUtils.clamp((p - 0.04) / 0.8, 0, 1);
     const floatIdx = normP * Math.max(0, total - 1);
     const activeIdx = Math.min(total - 1, Math.max(0, Math.round(floatIdx)));
 
@@ -357,8 +359,8 @@ function GalleryCameraRig({
         THREE.MathUtils.lerp(2.3, 2.55, e),
         THREE.MathUtils.lerp(-32, FIRST_Z - 0.35, e)
       );
-    } else if (p > 0.94) {
-      const e = smoothstep01((p - 0.94) / 0.06);
+    } else if (p > 0.84) {
+      const e = smoothstep01((p - 0.84) / 0.07);
       const lastK = Math.max(0, total - 1);
       const lastSide = lastK % 2 === 0 ? -1 : 1;
       const lastZ = FIRST_Z - BAY_PITCH * lastK;
