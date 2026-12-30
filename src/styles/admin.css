@@ -532,6 +532,46 @@
   gap: 6px;
 }
 
+.adm-cloud-bar {
+  margin: 12px 20px 0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: rgba(10, 20, 34, 0.96);
+  border: 1px solid rgba(28, 230, 255, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adm-cloud-bar__title {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.adm-cloud-bar__title strong {
+  color: #ffffff;
+  font-size: 13.5px;
+}
+
+.adm-cloud-bar__title span {
+  color: rgba(196, 214, 234, 0.78);
+  font-size: 12px;
+}
+
+.adm-cloud-bar__inputs {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr auto auto;
+  gap: 10px;
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .adm-cloud-bar__inputs {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 1040px) {
   .adm-layout,
   .adm-proj-grid,

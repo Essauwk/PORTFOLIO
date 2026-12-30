@@ -457,24 +457,78 @@ export function resetSiteContent(): SiteContent {
   return cachedContent;
 }
 
-/** Save directly to public/site-content.json when running locally via Vite dev server */
-export async function persistToProjectDisk(content: SiteContent): Promise<{ savedToDisk: boolean; message: string }> {
-  saveSiteContent(content);
+/** Save to public/site-content.json on localhost OR publish live to GitHub/Vercel for ALL devices */
+export async function persistToProjectDisk(
+  content: SiteContent,
+  cloudCfg?: { githubToken?: string; githubRepo?: string; githubBranch?: string }
+): Promise<{ savedToDisk: boolean; needsCloudConfig?: boolean; message: string }> {
+  const stamped = { ...content, _publishedAt: Date.now() } as SiteContent & { _publishedAt: number };
+  saveSiteContent(stamped);
+
+  // 1. Try local Vite dev-server disk write first (when running on localhost)
+  const isLocal =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+  if (isLocal) {
+    try {
+      const res = await fetch('/api/cms/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(stamped, null, 2),
+      });
+      if (res.ok) {
+        return {
+          savedToDisk: true,
+          message: 'Saved to public/site-content.json (Push via GitHub Desktop to update Vercel)',
+        };
+      }
+    } catch {
+      /* fall through to cloud publish */
+    }
+  }
+
+  // 2. Production Vercel serverless publish -> commits directly to GitHub so ALL laptops & phones update!
   try {
-    const res = await fetch('/api/cms/save', {
+    const res = await fetch('/api/cms-save', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(content, null, 2),
+      body: JSON.stringify({
+        content: stamped,
+        githubToken: cloudCfg?.githubToken || undefined,
+        githubRepo: cloudCfg?.githubRepo || undefined,
+        githubBranch: cloudCfg?.githubBranch || 'main',
+      }),
     });
-    if (res.ok) {
-      return { savedToDisk: true, message: 'Saved live + written to public/site-content.json' };
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      needsConfig?: boolean;
+      message?: string;
+      error?: string;
+    };
+    if (res.ok && data.ok) {
+      return {
+        savedToDisk: true,
+        message: data.message || 'Published live! All devices will update in ~25s.',
+      };
+    }
+    if (data.needsConfig) {
+      return {
+        savedToDisk: false,
+        needsCloudConfig: true,
+        message: 'Add GitHub Repo & Token in Cloud Sync (or Vercel Env Vars) to publish to all devices.',
+      };
+    }
+    if (data.error) {
+      return { savedToDisk: false, message: `Publish failed: ${data.error}` };
     }
   } catch {
-    /* static production build — localStorage still updated */
+    /* offline or static preview */
   }
+
   return {
     savedToDisk: false,
-    message: 'Saved live in browser (use Export JSON to update static production builds)',
+    message: 'Saved in this browser only. Configure Cloud Sync to publish to all devices.',
   };
 }
 
@@ -507,20 +561,22 @@ export function useSiteContent(): SiteContent {
   const [content, setContent] = useState<SiteContent>(cachedContent);
 
   useEffect(() => {
-    // Load persisted public/site-content.json once on startup if no localStorage override exists
+    // Always fetch published public/site-content.json on startup; if it's newer than localStorage (or no localStorage), sync it!
     if (!fetchedPublicJson) {
       fetchedPublicJson = true;
-      const hasLocal = !!localStorage.getItem(STORAGE_KEY);
-      if (!hasLocal) {
-        fetch('/site-content.json', { cache: 'no-store' })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((json) => {
-            if (!json) return;
+      fetch(`/site-content.json?v=${Date.now()}`, { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((json) => {
+          if (!json || typeof json !== 'object' || Object.keys(json).length === 0) return;
+          const localRaw = localStorage.getItem(STORAGE_KEY);
+          const localTs = localRaw ? Number(JSON.parse(localRaw)?._publishedAt || 0) : 0;
+          const remoteTs = Number((json as { _publishedAt?: number })._publishedAt || 0);
+          if (!localRaw || remoteTs >= localTs) {
             cachedContent = deepMerge(DEFAULT_SITE_CONTENT, json);
             window.dispatchEvent(new CustomEvent(CMS_EVENT));
-          })
-          .catch(() => {});
-      }
+          }
+        })
+        .catch(() => {});
     }
 
     const sync = () => {

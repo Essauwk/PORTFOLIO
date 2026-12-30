@@ -577,6 +577,11 @@
   object-fit: cover;
 }
 
+video.pd-media {
+  object-fit: contain !important;
+  background: #02050b;
+}
+
 .pd-reticle {
   position: absolute;
   width: 18px;

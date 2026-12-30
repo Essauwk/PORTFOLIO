@@ -75,6 +75,9 @@ export function AdminDashboard() {
   const [status, setStatus] = useState<string>('');
   const [saving, setSaving] = useState(false);
   const [uploadingField, setUploadingField] = useState<string | null>(null);
+  const [cloudOpen, setCloudOpen] = useState(false);
+  const [ghRepo, setGhRepo] = useState(() => localStorage.getItem('me_cms_gh_repo') || '');
+  const [ghToken, setGhToken] = useState(() => localStorage.getItem('me_cms_gh_token') || '');
   const importRef = useRef<HTMLInputElement>(null);
 
   // Unlock body scroll inside the standalone Admin page
@@ -105,8 +108,12 @@ export function AdminDashboard() {
 
   const handleSaveDisk = async () => {
     setSaving(true);
-    const res = await persistToProjectDisk(content);
+    const res = await persistToProjectDisk(content, {
+      githubRepo: ghRepo.trim() || undefined,
+      githubToken: ghToken.trim() || undefined,
+    });
     setSaving(false);
+    if (res.needsCloudConfig) setCloudOpen(true);
     flash(res.message);
   };
 
@@ -250,16 +257,57 @@ export function AdminDashboard() {
           <button type="button" className="adm-btn adm-btn--danger" onClick={handleReset}>
             Reset
           </button>
+          <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setCloudOpen((v) => !v)}>
+            Cloud Sync
+          </button>
           <button
             type="button"
             className="adm-btn adm-btn--primary"
             disabled={saving}
             onClick={handleSaveDisk}
           >
-            {saving ? 'Saving...' : 'Save to Project Files'}
+            {saving ? 'Publishing...' : 'Publish Live (All Devices)'}
           </button>
         </div>
       </header>
+
+      {cloudOpen && (
+        <div className="adm-cloud-bar">
+          <div className="adm-cloud-bar__title">
+            <strong>Publish to All Devices (Vercel + GitHub Auto-Sync)</strong>
+            <span>
+              Enter your GitHub repo (e.g. <code>Essauwk/portfolio</code>) &amp; a GitHub Fine-Grained Token with Contents write access — or add <code>GITHUB_TOKEN</code> &amp; <code>GITHUB_REPO</code> in Vercel Env Vars once.
+            </span>
+          </div>
+          <div className="adm-cloud-bar__inputs">
+            <input
+              className="adm-input"
+              placeholder="owner/repo (e.g. Essauwk/portfolio)"
+              value={ghRepo}
+              onChange={(e) => {
+                setGhRepo(e.target.value);
+                localStorage.setItem('me_cms_gh_repo', e.target.value);
+              }}
+            />
+            <input
+              type="password"
+              className="adm-input"
+              placeholder="GitHub Personal Access Token (ghp_...)"
+              value={ghToken}
+              onChange={(e) => {
+                setGhToken(e.target.value);
+                localStorage.setItem('me_cms_gh_token', e.target.value);
+              }}
+            />
+            <button type="button" className="adm-btn adm-btn--primary" onClick={handleSaveDisk} disabled={saving}>
+              {saving ? 'Publishing...' : 'Publish Now'}
+            </button>
+            <button type="button" className="adm-btn adm-btn--ghost" onClick={() => setCloudOpen(false)}>
+              Close
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="adm-layout">
         {/* SIDEBAR NAVIGATION */}
