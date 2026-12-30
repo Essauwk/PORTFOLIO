@@ -44,6 +44,8 @@ export const portalJourneyState = {
   aboutProgress: 0,
   /** true while virtual scroll is inside HOLDS[WP.macFit] */
   inProjectsHold: false,
+  /** true while ProjectDetailJourney or AllProjectsArchive modal is open (pauses ALL 3D WebGL so video plays at 100% GPU!) */
+  modalOpen: false,
   pointerX: 0,
   pointerY: 0,
   /** which DOM pages are currently aligned with the camera (interactive) */
@@ -888,9 +890,9 @@ function FrameloopGate() {
   useEffect(() => {
     let last: boolean | null = null;
     const id = setInterval(() => {
-      // Zero GPU usage while on Hero OR while fullscreen inside Projects Gallery!
+      // Zero GPU usage while on Hero, while fullscreen inside Projects Gallery, OR while a detail modal/video is open!
       const inProjectsFullscreen = portalJourneyState.inProjectsHold && portalJourneyState.live.projects;
-      const on = portalJourneyState.active && !inProjectsFullscreen;
+      const on = portalJourneyState.active && !inProjectsFullscreen && !portalJourneyState.modalOpen;
       if (on !== last) {
         last = on;
         setFrameloop(on ? 'always' : 'never');

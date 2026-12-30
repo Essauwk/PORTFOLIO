@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from 'react-dom';
 import gsap from 'gsap';
 import type { ProjectItem } from '../data/projects';
+import { portalJourneyState } from '../scene/PortalJourney3D';
 import { IconArrow, IconChevronLeft, IconChevronRight, IconUnity, LogoME } from './icons';
 import '../styles/project-detail.css';
 
@@ -159,24 +160,31 @@ export function ProjectDetailJourney({
     };
   }, [handleClose, handleSwitch]);
 
+  // Pause ALL background 3D WebGL canvases while Project Detail is open so hardware video decoding gets 100% GPU
+  useEffect(() => {
+    portalJourneyState.modalOpen = true;
+    return () => {
+      portalJourneyState.modalOpen = false;
+    };
+  }, []);
+
   const handlePlayGameplay = useCallback(() => {
     if (project.video) {
       setVideoNotice(false);
-      setIsPlaying((prev) => {
-        const next = !prev;
-        setTimeout(() => {
-          const v = videoRef.current;
-          if (!v) return;
-          if (next) v.play().catch(() => {});
-          else v.pause();
-        }, 20);
-        return next;
-      });
+      const v = videoRef.current;
+      if (!v) return;
+      if (isPlaying) {
+        v.pause();
+        setIsPlaying(false);
+      } else {
+        setIsPlaying(true);
+        v.play().catch(() => {});
+      }
     } else {
       setVideoNotice(true);
       window.setTimeout(() => setVideoNotice(false), 2600);
     }
-  }, [project.video]);
+  }, [project.video, isPlaying]);
 
   const handleFullscreen = useCallback(() => {
     const target = videoRef.current || stageRef.current;
@@ -406,18 +414,34 @@ export function ProjectDetailJourney({
                   <span className="pd-reticle pd-reticle--bl" aria-hidden="true" />
                   <span className="pd-reticle pd-reticle--br" aria-hidden="true" />
 
-                  {project.video && isPlaying ? (
-                    <video
-                      key={project.video}
-                      ref={videoRef}
-                      src={project.video}
-                      poster={project.image}
-                      className="pd-media"
-                      controls
-                      autoPlay
-                      playsInline
-                      onEnded={() => setIsPlaying(false)}
-                    />
+                  {project.video ? (
+                    <>
+                      <video
+                        key={project.video}
+                        ref={videoRef}
+                        src={project.video}
+                        poster={activeMedia.src}
+                        className="pd-media"
+                        preload="auto"
+                        controls={isPlaying}
+                        playsInline
+                        onPlay={() => setIsPlaying(true)}
+                        onPause={() => setIsPlaying(false)}
+                        onEnded={() => setIsPlaying(false)}
+                      />
+                      {!isPlaying && (
+                        <button
+                          type="button"
+                          className="pd-center-play"
+                          onClick={handlePlayGameplay}
+                          aria-label="Play gameplay video"
+                        >
+                          <svg viewBox="0 0 22 26" fill="currentColor" aria-hidden="true">
+                            <path d="M2 1.8 20.5 13 2 24.2V1.8Z" />
+                          </svg>
+                        </button>
+                      )}
+                    </>
                   ) : (
                     <>
                       <img

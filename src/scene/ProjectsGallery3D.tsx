@@ -465,7 +465,10 @@ function GalleryFrameloopGate() {
         useGLTF.preload('/models/gallery/PROJECTS_GALLERY_ENVIRONMENT.glb', true, true, attachMeshopt);
         useGLTF.preload('/models/gallery/PROJECT_DISPLAY_TEMPLATE.glb', true, true, attachMeshopt);
       }
-      const on = portalJourneyState.inProjectsHold || portalJourneyState.live.projects;
+      // Pause 3D Gallery completely while Project Detail / Archive modal is open so video decoding gets 100% GPU!
+      const on =
+        !portalJourneyState.modalOpen &&
+        (portalJourneyState.inProjectsHold || portalJourneyState.live.projects);
       if (on !== last) {
         last = on;
         setFrameloop(on ? 'always' : 'never');
