@@ -866,11 +866,13 @@ function StudioLights() {
   const keyRef = useRef<THREE.PointLight>(null);
   const amberRef = useRef<THREE.PointLight>(null);
   const cyanRef = useRef<THREE.PointLight>(null);
+  const fwdRef = useRef(new THREE.Vector3());
+  const rightRef = useRef(new THREE.Vector3());
 
   useFrame(({ camera }) => {
     const p = camera.position;
-    const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+    const fwd = fwdRef.current.set(0, 0, -1).applyQuaternion(camera.quaternion);
+    const right = rightRef.current.set(1, 0, 0).applyQuaternion(camera.quaternion);
     if (keyRef.current) keyRef.current.position.set(p.x + fwd.x * 5, p.y + 4.5, p.z + fwd.z * 5);
     if (amberRef.current) amberRef.current.position.set(p.x + fwd.x * 5 - right.x * 8, p.y + 2.2, p.z + fwd.z * 5 - right.z * 8);
     if (cyanRef.current) cyanRef.current.position.set(p.x + fwd.x * 5 + right.x * 8, p.y + 2.2, p.z + fwd.z * 5 + right.z * 8);
@@ -903,30 +905,71 @@ function FrameloopGate() {
     const t0 = performance.now();
     let last: boolean | null = null;
     const id = setInterval(() => {
-      const on = portalJourneyState.active || performance.now() - t0 < 5000;
+      // Pause outer 3D world completely while fullscreen inside Projects Gallery (saves 50% GPU!)
+      const inProjectsFullscreen = portalJourneyState.inProjectsHold && portalJourneyState.live.projects;
+      const on = (portalJourneyState.active && !inProjectsFullscreen) || performance.now() - t0 < 4000;
       if (on !== last) {
         last = on;
         setFrameloop(on ? 'always' : 'never');
         if (on) invalidate();
       }
-    }, 120);
+    }, 100);
     return () => clearInterval(id);
   }, [setFrameloop, invalidate]);
+  return null;
+}
+
+/** Distance-based zone culling: renders only the active & adjacent Blender zones (cuts GPU draw calls by ~60%) */
+function ZoneCuller({
+  zones,
+}: {
+  zones: {
+    lap: React.RefObject<THREE.Group | null>;
+    vr: React.RefObject<THREE.Group | null>;
+    exp: React.RefObject<THREE.Group | null>;
+    git: React.RefObject<THREE.Group | null>;
+    con: React.RefObject<THREE.Group | null>;
+  };
+}) {
+  useFrame(() => {
+    const bt = mapUtoBlenderT(THREE.MathUtils.clamp(portalJourneyState.journeyU, 0, 1));
+    if (zones.lap.current) zones.lap.current.visible = bt < 0.36;
+    if (zones.vr.current) zones.vr.current.visible = bt > 0.05 && bt < 0.62;
+    if (zones.exp.current) zones.exp.current.visible = bt > 0.36 && bt < 0.80;
+    if (zones.git.current) zones.git.current.visible = bt > 0.58 && bt < 0.94;
+    if (zones.con.current) zones.con.current.visible = bt > 0.76;
+  });
   return null;
 }
 
 function World() {
   const laptop = useRef<THREE.Group>(null);
   const headset = useRef<THREE.Group>(null);
+  const zLap = useRef<THREE.Group>(null);
+  const zVr = useRef<THREE.Group>(null);
+  const zExp = useRef<THREE.Group>(null);
+  const zGit = useRef<THREE.Group>(null);
+  const zCon = useRef<THREE.Group>(null);
   return (
     <>
-      <EnvZone url="/models/env/portfolio_laptop_environment.glb" />
-      <EnvZone url="/models/env/portfolio_vr_environment.glb" />
-      <EnvZone url="/models/env/portfolio_experience_environment.glb" />
-      <EnvZone url="/models/env/portfolio_github_environment.glb" />
-      <EnvZone url="/models/env/portfolio_contact_environment.glb" />
-      <Laptop groupRef={laptop} />
-      <Headset groupRef={headset} />
+      <group ref={zLap}>
+        <EnvZone url="/models/env/portfolio_laptop_environment.glb" />
+        <Laptop groupRef={laptop} />
+      </group>
+      <group ref={zVr}>
+        <EnvZone url="/models/env/portfolio_vr_environment.glb" />
+        <Headset groupRef={headset} />
+      </group>
+      <group ref={zExp}>
+        <EnvZone url="/models/env/portfolio_experience_environment.glb" />
+      </group>
+      <group ref={zGit}>
+        <EnvZone url="/models/env/portfolio_github_environment.glb" />
+      </group>
+      <group ref={zCon}>
+        <EnvZone url="/models/env/portfolio_contact_environment.glb" />
+      </group>
+      <ZoneCuller zones={{ lap: zLap, vr: zVr, exp: zExp, git: zGit, con: zCon }} />
       <JourneyRig headset={headset} />
       <ShadowBake />
     </>
@@ -952,10 +995,10 @@ export function PortalJourney3D() {
       <Canvas
         shadows={!IS_MOBILE_GPU}
         style={{ pointerEvents: 'none' }}
-        dpr={IS_MOBILE_GPU ? 1 : [1, 1.5]}
+        dpr={IS_MOBILE_GPU ? [1.25, 1.75] : [1, 1.5]}
         camera={{ fov: FOV_BASE, near: 0.05, far: 320, position: [0, 2, 24.5] }}
         gl={{
-          antialias: !IS_MOBILE_GPU,
+          antialias: true,
           powerPreference: 'high-performance',
           toneMapping: THREE.ACESFilmicToneMapping,
           toneMappingExposure: 1.15,

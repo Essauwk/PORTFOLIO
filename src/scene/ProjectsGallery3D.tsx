@@ -466,10 +466,12 @@ function GalleryWorld({
   const [centerPair, setCenterPair] = useState(1);
   const total = projects.length;
 
-  // Window 9 visible 3D display stands around the active project for locked 60fps
+  // Window visible 3D display stands around the active project for locked 60fps
   const visibleDisplays = useMemo(() => {
-    const start = Math.max(0, activeIdx - 3);
-    const end = Math.min(total - 1, activeIdx + 5);
+    const back = IS_MOBILE_GALLERY ? 1 : 2;
+    const ahead = IS_MOBILE_GALLERY ? 3 : 4;
+    const start = Math.max(0, activeIdx - back);
+    const end = Math.min(total - 1, activeIdx + ahead);
     const list: { proj: ProjectItem; index: number }[] = [];
     for (let i = start; i <= end; i++) list.push({ proj: projects[i], index: i });
     return list;
@@ -521,7 +523,11 @@ export function ProjectsGallery3D({
     if (!IS_MOBILE_GALLERY) return;
     let last = false;
     const id = setInterval(() => {
-      const need = portalJourneyState.inProjectsHold || portalJourneyState.live.projects;
+      // Pre-warm while approaching MacBook so entry is instant, then unmount once past Projects to save iOS WebGL RAM
+      const need =
+        portalJourneyState.inProjectsHold ||
+        portalJourneyState.live.projects ||
+        (portalJourneyState.active && portalJourneyState.journeyU < 0.22);
       if (need !== last) {
         last = need;
         setMountCanvas(need);
@@ -535,10 +541,10 @@ export function ProjectsGallery3D({
       {mountCanvas && (
         <Canvas
           frameloop="never"
-          dpr={IS_MOBILE_GALLERY ? 1 : [1, 1.5]}
+          dpr={IS_MOBILE_GALLERY ? [1.35, 1.85] : [1, 1.5]}
           camera={{ fov: 44, near: 0.1, far: 180, position: [0, 1.75, -0.8] }}
           gl={{
-            antialias: !IS_MOBILE_GALLERY,
+            antialias: true,
             powerPreference: 'high-performance',
             toneMapping: THREE.ACESFilmicToneMapping,
             toneMappingExposure: 1.12,
@@ -550,7 +556,7 @@ export function ProjectsGallery3D({
           <color attach="background" args={['#080d16']} />
           <ambientLight intensity={0.55} color="#b4d2f0" />
           <hemisphereLight args={['#a4d2ff', '#121b2b', 0.85]} />
-          <Environment resolution={IS_MOBILE_GALLERY ? 64 : 128} frames={1}>
+          <Environment resolution={128} frames={1}>
             <Lightformer form="rect" intensity={2.2} color="#d6eeff" position={[0, 12, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[20, 10, 1]} />
             <Lightformer form="rect" intensity={1.4} color="#ff9233" position={[-12, 4, 0]} rotation={[0, Math.PI / 2, 0]} scale={[14, 5, 1]} />
             <Lightformer form="rect" intensity={1.6} color="#18dcff" position={[12, 4, 0]} rotation={[0, -Math.PI / 2, 0]} scale={[14, 5, 1]} />
