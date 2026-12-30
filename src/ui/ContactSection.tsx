@@ -24,32 +24,32 @@ export function ContactSection() {
     setSending(true);
     const recipient = (contact.email || 'm.ahmed2219@nu.edu.eg').trim();
     try {
-      const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(recipient)}`, {
+      const res = await fetch('/api/contact', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim(),
           message: message.trim(),
-          _replyto: email.trim(),
-          _subject: `Portfolio Contact from ${name.trim()}`,
-          _template: 'table',
-          _captcha: 'false',
+          recipient,
+          web3formsKey: (contact.web3formsKey || '').trim() || undefined,
         }),
       });
-      if (!res.ok) throw new Error('Submission failed');
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; needsSetup?: boolean };
+      if (!res.ok || !data.ok) {
+        if (data.needsSetup) {
+          setError('Email service needs a free Web3Forms key (takes 10s at web3forms.com) — paste it in Admin → Contact.');
+        } else {
+          setError(data.error || 'Could not send message. Please email me directly.');
+        }
+        return;
+      }
       setSent(true);
       setName('');
       setEmail('');
       setMessage('');
     } catch {
-      const subject = encodeURIComponent(`Portfolio Contact from ${name.trim()}`);
-      const body = encodeURIComponent(`Name: ${name.trim()}\nEmail: ${email.trim()}\n\n${message.trim()}`);
-      window.location.href = `mailto:${recipient}?subject=${subject}&body=${body}`;
-      setSent(true);
+      setError(`Could not reach mail server. Please email ${recipient} directly.`);
     } finally {
       setSending(false);
     }

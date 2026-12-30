@@ -150,6 +150,7 @@ export interface SiteContent {
     titleLine2: string;
     intro: string;
     email: string;
+    web3formsKey?: string;
     location: string;
     responseTime: string;
     availability: string;

@@ -1756,7 +1756,7 @@ export function AdminDashboard() {
                 />
               </label>
 
-              <div className="adm-row-3">
+              <div className="adm-row-2">
                 <label className="adm-field">
                   <span>Email (Contact Form Recipient)</span>
                   <input
@@ -1765,6 +1765,19 @@ export function AdminDashboard() {
                     onChange={(e) => update((p) => ({ ...p, contact: { ...p.contact, email: e.target.value } }))}
                   />
                 </label>
+                <label className="adm-field">
+                  <span>Web3Forms Access Key (Free Instant Email Delivery)</span>
+                  <input
+                    className="adm-input"
+                    placeholder="Paste free key from web3forms.com"
+                    value={content.contact.web3formsKey || ''}
+                    onChange={(e) =>
+                      update((p) => ({ ...p, contact: { ...p.contact, web3formsKey: e.target.value } }))
+                    }
+                  />
+                </label>
+              </div>
+              <div className="adm-row-2">
                 <label className="adm-field">
                   <span>Location</span>
                   <input

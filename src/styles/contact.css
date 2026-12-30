@@ -476,11 +476,13 @@
   display: inline-flex;
   align-items: center;
   line-height: 1;
+  flex-shrink: 0;
 }
 
+.contact-ed__me-sig svg,
 .contact-ed__me-sig .logo-me {
   height: 28px;
-  width: auto;
+  width: 68px;
   display: block;
 }
 

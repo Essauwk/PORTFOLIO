@@ -1,4 +1,4 @@
-import type { SVGProps } from 'react';
+import { useId, type SVGProps } from 'react';
 
 /** Custom 1.5px-stroke, round-cap icon set. Drawn on a 24-unit grid. */
 const base: SVGProps<SVGSVGElement> = {
@@ -26,49 +26,55 @@ export const IconChevron = (p: SVGProps<SVGSVGElement>) => (
 );
 
 /** Handwritten calligraphic ME signature matching the Signature Preloader */
-export const LogoME = () => (
-  <svg
-    viewBox="90 66 668 272"
-    role="img"
-    aria-label="ME"
-    fill="none"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-  >
-    <defs>
-      <linearGradient id="nav-me-m" x1="100" y1="290" x2="460" y2="90" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#ffffff" />
-        <stop offset="65%" stopColor="#d8f6ff" />
-        <stop offset="100%" stopColor="#6be8ff" />
-      </linearGradient>
-      <linearGradient id="nav-me-e" x1="412" y1="220" x2="738" y2="160" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stopColor="#6be8ff" />
-        <stop offset="60%" stopColor="#ffffff" />
-        <stop offset="100%" stopColor="#ffb24c" />
-      </linearGradient>
-    </defs>
-    <path
-      d="M 108 292 C 165 294, 212 246, 286 146 C 308 116, 314 114, 306 142 C 296 178, 284 214, 284 234 C 284 248, 298 242, 326 212 C 368 168, 412 118, 444 92 C 456 82, 460 88, 452 108 C 432 158, 404 234, 386 318"
-      stroke="url(#nav-me-m)"
-      strokeWidth="22"
-    />
-    <path
-      d="M 412 222 C 454 202, 476 164, 514 128 C 556 90, 616 74, 672 82"
-      stroke="url(#nav-me-e)"
-      strokeWidth="20"
-    />
-    <path
-      d="M 442 204 C 492 188, 542 178, 594 174"
-      stroke="url(#nav-me-e)"
-      strokeWidth="19"
-    />
-    <path
-      d="M 484 188 C 456 226, 434 264, 444 282 C 454 298, 496 286, 558 264 C 618 242, 674 230, 738 238"
-      stroke="url(#nav-me-e)"
-      strokeWidth="20"
-    />
-  </svg>
-);
+export const LogoME = () => {
+  const uid = useId().replace(/:/g, '');
+  const mId = `nav-me-m-${uid}`;
+  const eId = `nav-me-e-${uid}`;
+  return (
+    <svg
+      className="logo-me"
+      viewBox="90 66 668 272"
+      role="img"
+      aria-label="ME"
+      fill="none"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <defs>
+        <linearGradient id={mId} x1="100" y1="290" x2="460" y2="90" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="65%" stopColor="#d8f6ff" />
+          <stop offset="100%" stopColor="#6be8ff" />
+        </linearGradient>
+        <linearGradient id={eId} x1="412" y1="220" x2="738" y2="160" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#6be8ff" />
+          <stop offset="60%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#ffb24c" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M 108 292 C 165 294, 212 246, 286 146 C 308 116, 314 114, 306 142 C 296 178, 284 214, 284 234 C 284 248, 298 242, 326 212 C 368 168, 412 118, 444 92 C 456 82, 460 88, 452 108 C 432 158, 404 234, 386 318"
+        stroke={`url(#${mId})`}
+        strokeWidth="22"
+      />
+      <path
+        d="M 412 222 C 454 202, 476 164, 514 128 C 556 90, 616 74, 672 82"
+        stroke={`url(#${eId})`}
+        strokeWidth="20"
+      />
+      <path
+        d="M 442 204 C 492 188, 542 178, 594 174"
+        stroke={`url(#${eId})`}
+        strokeWidth="19"
+      />
+      <path
+        d="M 484 188 C 456 226, 434 264, 444 282 C 454 298, 496 286, 558 264 C 618 242, 674 230, 738 238"
+        stroke={`url(#${eId})`}
+        strokeWidth="20"
+      />
+    </svg>
+  );
+};
 
 /** Crisp Unity engine emblem (3D isometric cube arrows) matching reference badges */
 export const IconUnity = (p: SVGProps<SVGSVGElement>) => (
