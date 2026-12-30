@@ -383,6 +383,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     titleLine2: 'Something Great.',
     intro: "Have a project in mind, a collaboration opportunity, or just want to say hi? I'm always open to new ideas and interesting conversations.",
     email: 'm.ahmed2219@nu.edu.eg',
+    web3formsKey: '60b566eb-8462-4bfa-86e6-7384da6973fe',
     location: 'Cairo, Egypt',
     responseTime: 'Usually within 24h',
     availability: 'Available for new opportunities',

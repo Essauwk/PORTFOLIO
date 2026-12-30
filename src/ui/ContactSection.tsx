@@ -16,32 +16,40 @@ export function ContactSection() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (sending) return;
-    if (!name.trim() || !email.trim() || !message.trim()) {
+    const cleanName = name.trim();
+    const cleanEmail = email.trim();
+    const cleanMsg = message.trim();
+    if (!cleanName || !cleanEmail || !cleanMsg) {
       setError('Please fill in your name, email, and message.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setError('Please enter a valid email address.');
       return;
     }
     setError('');
     setSending(true);
     const recipient = (contact.email || 'm.ahmed2219@nu.edu.eg').trim();
+    const accessKey = (contact.web3formsKey || '60b566eb-8462-4bfa-86e6-7384da6973fe').trim();
     try {
-      const res = await fetch('/api/contact', {
+      // Web3Forms must be called directly from the browser (free tier blocks datacenter/server IPs)
+      const formData = new FormData();
+      formData.append('access_key', accessKey);
+      formData.append('subject', `Portfolio Contact from ${cleanName}`);
+      formData.append('from_name', cleanName);
+      formData.append('name', cleanName);
+      formData.append('email', cleanEmail);
+      formData.append('replyto', cleanEmail);
+      formData.append('message', cleanMsg);
+
+      const res = await fetch('https://api.web3forms.com/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          message: message.trim(),
-          recipient,
-          web3formsKey: (contact.web3formsKey || '').trim() || undefined,
-        }),
+        headers: { Accept: 'application/json' },
+        body: formData,
       });
-      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; needsSetup?: boolean };
-      if (!res.ok || !data.ok) {
-        if (data.needsSetup) {
-          setError('Email service needs a free Web3Forms key (takes 10s at web3forms.com) — paste it in Admin → Contact.');
-        } else {
-          setError(data.error || 'Could not send message. Please email me directly.');
-        }
+      const data = (await res.json().catch(() => ({}))) as { success?: boolean; message?: string };
+      if (!res.ok || !data.success) {
+        setError(data.message || `Could not send message. Please email ${recipient} directly.`);
         return;
       }
       setSent(true);
@@ -49,7 +57,7 @@ export function ContactSection() {
       setEmail('');
       setMessage('');
     } catch {
-      setError(`Could not reach mail server. Please email ${recipient} directly.`);
+      setError(`Could not reach mail service. Please email ${recipient} directly.`);
     } finally {
       setSending(false);
     }
