@@ -18,8 +18,14 @@ export interface ProjectItem {
   engine: string;
   categories: ProjectCategory[];
   image: string;
+  /** Ordered list of project images (#1 is automatically synced as Cover Image) */
+  images?: string[];
   /** Optional local MP4/WebM path (e.g. '/projects/videos/jotun-memory-game.mp4') for the 16:9 showcase player */
   video?: string;
+  /** Ordered list of project videos (#1 is primary gameplay video, synced with `video`) */
+  videos?: string[];
+  /** Controls whether Videos or Images appear first in the Project Detail showcase */
+  mediaPriority?: 'videos-first' | 'images-first';
   /** Optional extra media items (videos & stills) shown in the Media Gallery section */
   gallery?: Array<{
     type: 'image' | 'video';

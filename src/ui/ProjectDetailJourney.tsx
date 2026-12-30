@@ -42,26 +42,66 @@ export function ProjectDetailJourney({
   const [videoNotice, setVideoNotice] = useState(false);
   const [mobNavOpen, setMobNavOpen] = useState(false);
 
-  // Build 3-slot media carousel from project's real gallery + cover image
+  // Build ordered media list respecting mediaPriority ('videos-first' | 'images-first'),
+  // multiple videos (`project.videos`), multiple images (`project.images`), and legacy `video` / `image` / `gallery`.
   const mediaItems = useMemo(() => {
-    const items: { src: string; caption: string; isVideo?: boolean }[] = [];
-    if (project.gallery && project.gallery.length > 0) {
-      for (const g of project.gallery) {
-        items.push({ src: g.src, caption: g.caption ?? `${project.title} — Media`, isVideo: g.type === 'video' });
-      }
+    const videoUrls: string[] = [];
+    const pushVid = (u?: string) => {
+      const s = (u || '').trim();
+      if (s && !videoUrls.includes(s)) videoUrls.push(s);
+    };
+    if (project.videos && project.videos.length > 0) {
+      project.videos.forEach(pushVid);
     }
+    pushVid(project.video);
+    if (project.gallery) {
+      project.gallery.filter((g) => g.type === 'video').forEach((g) => pushVid(g.src));
+    }
+
+    const imageUrls: string[] = [];
+    const pushImg = (u?: string) => {
+      const s = (u || '').trim();
+      if (s && !imageUrls.includes(s)) imageUrls.push(s);
+    };
+    if (project.images && project.images.length > 0) {
+      project.images.forEach(pushImg);
+    }
+    pushImg(project.image);
+    if (project.gallery) {
+      project.gallery.filter((g) => g.type === 'image').forEach((g) => pushImg(g.src));
+    }
+
+    const primaryPoster = imageUrls[0] || project.image;
+
+    const vidEntries = videoUrls.map((src, i) => ({
+      src,
+      poster: primaryPoster,
+      caption: `${project.title} — Video ${pad2(i + 1)}`,
+      isVideo: true,
+      badge: videoUrls.length > 1 ? `VID ${pad2(i + 1)}` : 'VIDEO',
+    }));
+
+    const imgEntries = imageUrls.map((src, i) => ({
+      src,
+      poster: src,
+      caption: `${project.title} — Image ${pad2(i + 1)}`,
+      isVideo: false,
+      badge: '',
+    }));
+
+    const priority = project.mediaPriority ?? 'videos-first';
+    const items = priority === 'images-first'
+      ? [...imgEntries, ...vidEntries]
+      : [...vidEntries, ...imgEntries];
+
     if (items.length === 0) {
-      items.push({ src: project.image, caption: `${project.title} — Primary View` });
-    }
-    // Ensure 3 visual thumbnail frames like the reference
-    const fallbacks = [
-      { src: project.image, caption: `${project.title} — Environment` },
-      { src: project.image, caption: `${project.title} — Interactive Showcase` },
-    ];
-    let f = 0;
-    while (items.length < 3) {
-      items.push(fallbacks[f % fallbacks.length]);
-      f++;
+      items.push({
+        src: project.image,
+        poster: project.image,
+        caption: `${project.title} — Primary View`,
+        isVideo: false,
+        badge: '',
+      });
     }
     return items;
   }, [project]);
@@ -168,8 +208,11 @@ export function ProjectDetailJourney({
     };
   }, []);
 
+  const firstVideoIdx = useMemo(() => mediaItems.findIndex((m) => m.isVideo), [mediaItems]);
+
   const handlePlayGameplay = useCallback(() => {
-    if (project.video) {
+    const current = mediaItems[activeMediaIdx] ?? mediaItems[0];
+    if (current?.isVideo) {
       setVideoNotice(false);
       const v = videoRef.current;
       if (!v) return;
@@ -180,11 +223,21 @@ export function ProjectDetailJourney({
         setIsPlaying(true);
         v.play().catch(() => {});
       }
+      return;
+    }
+
+    if (firstVideoIdx >= 0) {
+      setVideoNotice(false);
+      setActiveMediaIdx(firstVideoIdx);
+      setIsPlaying(true);
+      window.setTimeout(() => {
+        videoRef.current?.play().catch(() => {});
+      }, 60);
     } else {
       setVideoNotice(true);
       window.setTimeout(() => setVideoNotice(false), 2600);
     }
-  }, [project.video, isPlaying]);
+  }, [mediaItems, activeMediaIdx, firstVideoIdx, isPlaying]);
 
   const handleFullscreen = useCallback(() => {
     const target = videoRef.current || stageRef.current;
@@ -414,13 +467,13 @@ export function ProjectDetailJourney({
                   <span className="pd-reticle pd-reticle--bl" aria-hidden="true" />
                   <span className="pd-reticle pd-reticle--br" aria-hidden="true" />
 
-                  {project.video ? (
+                  {activeMedia.isVideo ? (
                     <>
                       <video
-                        key={project.video}
+                        key={activeMedia.src}
                         ref={videoRef}
-                        src={project.video}
-                        poster={activeMedia.src}
+                        src={activeMedia.src}
+                        poster={activeMedia.poster}
                         className="pd-media"
                         preload="auto"
                         controls={isPlaying}
@@ -443,24 +496,12 @@ export function ProjectDetailJourney({
                       )}
                     </>
                   ) : (
-                    <>
-                      <img
-                        key={`${project.id}-${activeMediaIdx}`}
-                        src={activeMedia.src}
-                        alt={activeMedia.caption}
-                        className="pd-media"
-                      />
-                      <button
-                        type="button"
-                        className="pd-center-play"
-                        onClick={handlePlayGameplay}
-                        aria-label="Play gameplay video"
-                      >
-                        <svg viewBox="0 0 22 26" fill="currentColor" aria-hidden="true">
-                          <path d="M2 1.8 20.5 13 2 24.2V1.8Z" />
-                        </svg>
-                      </button>
-                    </>
+                    <img
+                      key={`${project.id}-${activeMediaIdx}-${activeMedia.src}`}
+                      src={activeMedia.src}
+                      alt={activeMedia.caption}
+                      className="pd-media"
+                    />
                   )}
 
                   {videoNotice && (
@@ -543,20 +584,39 @@ export function ProjectDetailJourney({
               </button>
 
               <div className="pd-thumb-strip">
-                {mediaItems.slice(0, 3).map((item, idx) => (
-                  <button
-                    key={`${item.caption}-${idx}`}
-                    type="button"
-                    className={`pd-thumb ${activeMediaIdx === idx ? 'pd-thumb--active' : ''}`}
-                    onClick={() => {
-                      setIsPlaying(false);
-                      setActiveMediaIdx(idx);
-                    }}
-                    aria-label={`View ${item.caption}`}
-                  >
-                    <img src={item.src} alt={item.caption} />
-                  </button>
-                ))}
+                {(() => {
+                  const total = mediaItems.length;
+                  const maxVisible = Math.min(3, total);
+                  const start =
+                    total <= 3
+                      ? 0
+                      : Math.max(0, Math.min(activeMediaIdx - 1, total - 3));
+                  return mediaItems.slice(start, start + maxVisible).map((item, offset) => {
+                    const idx = start + offset;
+                    return (
+                      <button
+                        key={`${item.src}-${idx}`}
+                        type="button"
+                        className={`pd-thumb ${activeMediaIdx === idx ? 'pd-thumb--active' : ''} ${item.isVideo ? 'pd-thumb--video' : ''}`}
+                        onClick={() => {
+                          setIsPlaying(false);
+                          setActiveMediaIdx(idx);
+                        }}
+                        aria-label={`View ${item.caption}`}
+                      >
+                        <img src={item.poster} alt={item.caption} />
+                        {item.isVideo && (
+                          <span className="pd-thumb__vid-badge" aria-hidden="true">
+                            <svg viewBox="0 0 10 12" fill="currentColor">
+                              <path d="M1 1 9 6 1 11V1Z" />
+                            </svg>
+                            <span>{item.badge}</span>
+                          </span>
+                        )}
+                      </button>
+                    );
+                  });
+                })()}
               </div>
 
               <button

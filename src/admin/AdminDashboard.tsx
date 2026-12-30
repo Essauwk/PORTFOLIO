@@ -231,6 +231,97 @@ export function AdminDashboard() {
     }
   };
 
+  const handleMultiFileUpload = async (
+    fieldKey: string,
+    files: FileList | null,
+    onUrls: (urls: string[]) => void
+  ) => {
+    if (!files || files.length === 0) return;
+    setUploadingField(fieldKey);
+    try {
+      const uploaded: string[] = [];
+      for (const file of Array.from(files)) {
+        const url = await uploadMediaFile(file);
+        if (url) uploaded.push(url);
+      }
+      if (uploaded.length > 0) {
+        onUrls(uploaded);
+        flash(`Uploaded ${uploaded.length} file${uploaded.length > 1 ? 's' : ''}`);
+      }
+    } catch {
+      flash('Upload failed');
+    } finally {
+      setUploadingField(null);
+    }
+  };
+
+  const getProjectVideos = (p: ProjectItem): string[] => {
+    const out: string[] = [];
+    const add = (u?: string) => {
+      const s = (u || '').trim();
+      if (s && !out.includes(s)) out.push(s);
+    };
+    if (p.videos) {
+      // Preserve empty slots while user is editing
+      p.videos.forEach((v) => {
+        if (v === '' || !out.includes(v)) out.push(v);
+      });
+    } else if (p.video) {
+      add(p.video);
+    }
+    if (p.gallery) {
+      p.gallery.filter((g) => g.type === 'video').forEach((g) => add(g.src));
+    }
+    return out;
+  };
+
+  const getProjectImages = (p: ProjectItem): string[] => {
+    const out: string[] = [];
+    const add = (u?: string) => {
+      const s = (u || '').trim();
+      if (s && !out.includes(s)) out.push(s);
+    };
+    if (p.images) {
+      p.images.forEach((img) => {
+        if (img === '' || !out.includes(img)) out.push(img);
+      });
+    } else {
+      add(p.image);
+      if (p.gallery) {
+        p.gallery.filter((g) => g.type === 'image').forEach((g) => add(g.src));
+      }
+    }
+    return out;
+  };
+
+  const setProjectVideos = (p: ProjectItem, nextVideos: string[]) => {
+    const firstNonEmpty = nextVideos.find((v) => v.trim().length > 0) || '';
+    const cleanedGallery = (p.gallery || []).filter((g) => g.type !== 'video');
+    updateProject(p.id, {
+      videos: nextVideos,
+      video: firstNonEmpty,
+      gallery: cleanedGallery,
+    });
+  };
+
+  const setProjectImages = (p: ProjectItem, nextImages: string[]) => {
+    const firstNonEmpty = nextImages.find((img) => img.trim().length > 0) || p.image;
+    const cleanedGallery = (p.gallery || []).filter((g) => g.type !== 'image');
+    updateProject(p.id, {
+      images: nextImages,
+      image: firstNonEmpty,
+      gallery: cleanedGallery,
+    });
+  };
+
+  const reorderList = <T,>(list: T[], from: number, to: number): T[] => {
+    if (from < 0 || to < 0 || from >= list.length || to >= list.length || from === to) return list;
+    const copy = [...list];
+    const [moved] = copy.splice(from, 1);
+    copy.splice(to, 0, moved);
+    return copy;
+  };
+
   if (!authed) {
     const submitLogin = (e: React.FormEvent) => {
       e.preventDefault();
@@ -438,16 +529,20 @@ export function AdminDashboard() {
                     </button>
                   </div>
 
-                  {/* Cover Image + Upload */}
+                  {/* Cover Image + Upload (Synced with Image #1) */}
                   <div className="adm-media-row">
                     <img src={activeProject.image} alt={activeProject.title} className="adm-cover-preview" />
                     <div className="adm-media-controls">
                       <label className="adm-field">
-                        <span>Cover Image Path / URL (shown on 3D screen &amp; detail)</span>
+                        <span>Cover Image Path / URL (Image #1 — shown on 3D screen &amp; detail)</span>
                         <input
                           className="adm-input"
                           value={activeProject.image}
-                          onChange={(e) => updateProject(activeProject.id, { image: e.target.value })}
+                          onChange={(e) => {
+                            const imgs = getProjectImages(activeProject);
+                            const next = imgs.length > 0 ? [e.target.value, ...imgs.slice(1)] : [e.target.value];
+                            setProjectImages(activeProject, next);
+                          }}
                         />
                       </label>
                       <label className="adm-upload-btn">
@@ -456,9 +551,11 @@ export function AdminDashboard() {
                           accept="image/*"
                           hidden
                           onChange={(e) =>
-                            handleFileUpload('cover', e.target.files?.[0], (url) =>
-                              updateProject(activeProject.id, { image: url })
-                            )
+                            handleFileUpload('cover', e.target.files?.[0], (url) => {
+                              const imgs = getProjectImages(activeProject);
+                              const next = imgs.length > 0 ? [url, ...imgs.slice(1)] : [url];
+                              setProjectImages(activeProject, next);
+                            })
                           }
                         />
                         {uploadingField === 'cover' ? 'Uploading...' : 'Upload Cover Image from PC'}
@@ -594,75 +691,232 @@ export function AdminDashboard() {
                     </label>
                   </div>
 
-                  {/* Gameplay Video URL / Upload */}
-                  <div className="adm-row-2">
-                    <label className="adm-field">
-                      <span>Gameplay Video URL / Path (MP4 / WebM)</span>
-                      <input
-                        className="adm-input"
-                        placeholder="/videos/gameplay.mp4"
-                        value={activeProject.video || ''}
-                        onChange={(e) => updateProject(activeProject.id, { video: e.target.value })}
-                      />
-                    </label>
-                    <div className="adm-field">
-                      <span>Upload Gameplay Video</span>
-                      <label className="adm-upload-btn">
-                        <input
-                          type="file"
-                          accept="video/mp4,video/webm"
-                          hidden
-                          onChange={(e) =>
-                            handleFileUpload('video', e.target.files?.[0], (url) =>
-                              updateProject(activeProject.id, { video: url })
-                            )
-                          }
-                        />
-                        {uploadingField === 'video' ? 'Uploading...' : 'Upload Video from PC'}
-                      </label>
+                  {/* Gameplay Videos & Images Priority Manager */}
+                  <div className="adm-media-box">
+                    <div className="adm-media-box__head">
+                      <div>
+                        <h3>Media Priority (Videos &amp; Images)</h3>
+                        <p className="adm-hint">
+                          Choose whether Videos or Images appear first in Project Details, and order items by priority (#1 appears first).
+                        </p>
+                      </div>
+                      <div className="adm-prio-toggle" role="group" aria-label="Media priority">
+                        <button
+                          type="button"
+                          className={`adm-chip ${(activeProject.mediaPriority ?? 'videos-first') === 'videos-first' ? 'is-on' : ''}`}
+                          onClick={() => updateProject(activeProject.id, { mediaPriority: 'videos-first' })}
+                        >
+                          Videos First
+                        </button>
+                        <button
+                          type="button"
+                          className={`adm-chip ${activeProject.mediaPriority === 'images-first' ? 'is-on' : ''}`}
+                          onClick={() => updateProject(activeProject.id, { mediaPriority: 'images-first' })}
+                        >
+                          Images First
+                        </button>
+                      </div>
                     </div>
-                  </div>
 
-                  {/* Extra Gallery Images */}
-                  <div className="adm-field">
-                    <div className="adm-subhead">
-                      <span>Extra Gallery Screenshots ({activeProject.gallery?.length || 0})</span>
-                      <label className="adm-upload-btn adm-upload-btn--sm">
-                        <input
-                          type="file"
-                          accept="image/*"
-                          hidden
-                          onChange={(e) =>
-                            handleFileUpload('gallery', e.target.files?.[0], (url) =>
-                              updateProject(activeProject.id, {
-                                gallery: [
-                                  ...(activeProject.gallery || []),
-                                  { type: 'image', src: url, caption: activeProject.title },
-                                ],
-                              })
-                            )
-                          }
-                        />
-                        + Upload Gallery Image
-                      </label>
-                    </div>
-                    <div className="adm-gal-list">
-                      {(activeProject.gallery || []).map((g, gi) => (
-                        <div key={`${g.src}-${gi}`} className="adm-gal-item">
-                          <img src={g.src} alt="" />
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateProject(activeProject.id, {
-                                gallery: (activeProject.gallery || []).filter((_, i) => i !== gi),
-                              })
-                            }
-                          >
-                            ×
-                          </button>
+                    {/* MULTIPLE VIDEOS (PRIORITY ORDERED) */}
+                    {(() => {
+                      const vidList = getProjectVideos(activeProject);
+                      return (
+                        <div className="adm-media-group">
+                          <div className="adm-subhead">
+                            <span>Project Videos ({vidList.length}) — #1 is Primary Video</span>
+                            <div className="adm-inline-ops">
+                              <button
+                                type="button"
+                                className="adm-btn adm-btn--ghost adm-btn--sm"
+                                onClick={() => setProjectVideos(activeProject, [...vidList, ''])}
+                              >
+                                + Add Video URL
+                              </button>
+                              <label className="adm-upload-btn adm-upload-btn--sm">
+                                <input
+                                  type="file"
+                                  accept="video/mp4,video/webm"
+                                  multiple
+                                  hidden
+                                  onChange={(e) => {
+                                    handleMultiFileUpload('videos', e.target.files, (urls) =>
+                                      setProjectVideos(activeProject, [...vidList.filter(Boolean), ...urls])
+                                    );
+                                    e.target.value = '';
+                                  }}
+                                />
+                                {uploadingField === 'videos' ? 'Uploading...' : '+ Upload Video(s)'}
+                              </label>
+                            </div>
+                          </div>
+
+                          {vidList.length === 0 ? (
+                            <p className="adm-hint">No videos yet. Add a video URL or upload one or more MP4/WebM files.</p>
+                          ) : (
+                            <div className="adm-media-list">
+                              {vidList.map((vidUrl, vi) => (
+                                <div key={`vid-${vi}`} className={`adm-media-item ${vi === 0 ? 'is-primary' : ''}`}>
+                                  <span className="adm-media-badge">
+                                    #{vi + 1}{vi === 0 ? ' PRIMARY' : ''}
+                                  </span>
+                                  <input
+                                    className="adm-input"
+                                    placeholder="/projects/videos/gameplay.mp4 or https://..."
+                                    value={vidUrl}
+                                    onChange={(e) => {
+                                      const next = [...vidList];
+                                      next[vi] = e.target.value;
+                                      setProjectVideos(activeProject, next);
+                                    }}
+                                  />
+                                  <div className="adm-media-ops">
+                                    {vi > 0 && (
+                                      <button
+                                        type="button"
+                                        title="Set as #1 Primary Video"
+                                        onClick={() => setProjectVideos(activeProject, reorderList(vidList, vi, 0))}
+                                      >
+                                        ★
+                                      </button>
+                                    )}
+                                    <button
+                                      type="button"
+                                      title="Move up (higher priority)"
+                                      disabled={vi === 0}
+                                      onClick={() => setProjectVideos(activeProject, reorderList(vidList, vi, vi - 1))}
+                                    >
+                                      ↑
+                                    </button>
+                                    <button
+                                      type="button"
+                                      title="Move down (lower priority)"
+                                      disabled={vi === vidList.length - 1}
+                                      onClick={() => setProjectVideos(activeProject, reorderList(vidList, vi, vi + 1))}
+                                    >
+                                      ↓
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="is-del"
+                                      title="Remove video"
+                                      onClick={() =>
+                                        setProjectVideos(
+                                          activeProject,
+                                          vidList.filter((_, i) => i !== vi)
+                                        )
+                                      }
+                                    >
+                                      ×
+                                    </button>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </div>
-                      ))}
-                    </div>
+                      );
+                    })()}
+
+                    {/* MULTIPLE IMAGES (PRIORITY ORDERED) */}
+                    {(() => {
+                      const imgList = getProjectImages(activeProject);
+                      return (
+                        <div className="adm-media-group">
+                          <div className="adm-subhead">
+                            <span>Project Images ({imgList.length}) — #1 is Cover Image</span>
+                            <div className="adm-inline-ops">
+                              <button
+                                type="button"
+                                className="adm-btn adm-btn--ghost adm-btn--sm"
+                                onClick={() => setProjectImages(activeProject, [...imgList, ''])}
+                              >
+                                + Add Image URL
+                              </button>
+                              <label className="adm-upload-btn adm-upload-btn--sm">
+                                <input
+                                  type="file"
+                                  accept="image/*"
+                                  multiple
+                                  hidden
+                                  onChange={(e) => {
+                                    handleMultiFileUpload('images', e.target.files, (urls) =>
+                                      setProjectImages(activeProject, [...imgList.filter(Boolean), ...urls])
+                                    );
+                                    e.target.value = '';
+                                  }}
+                                />
+                                {uploadingField === 'images' ? 'Uploading...' : '+ Upload Image(s)'}
+                              </label>
+                            </div>
+                          </div>
+
+                          <div className="adm-media-list">
+                            {imgList.map((imgUrl, ii) => (
+                              <div key={`img-${ii}`} className={`adm-media-item adm-media-item--img ${ii === 0 ? 'is-primary' : ''}`}>
+                                <div className="adm-media-thumb">
+                                  {imgUrl ? <img src={imgUrl} alt="" /> : <span>IMG</span>}
+                                </div>
+                                <span className="adm-media-badge">
+                                  #{ii + 1}{ii === 0 ? ' COVER' : ''}
+                                </span>
+                                <input
+                                  className="adm-input"
+                                  placeholder="/projects/real/cover.webp or https://..."
+                                  value={imgUrl}
+                                  onChange={(e) => {
+                                    const next = [...imgList];
+                                    next[ii] = e.target.value;
+                                    setProjectImages(activeProject, next);
+                                  }}
+                                />
+                                <div className="adm-media-ops">
+                                  {ii > 0 && (
+                                    <button
+                                      type="button"
+                                      title="Set as #1 Cover Image"
+                                      onClick={() => setProjectImages(activeProject, reorderList(imgList, ii, 0))}
+                                    >
+                                      ★
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    title="Move up (higher priority)"
+                                    disabled={ii === 0}
+                                    onClick={() => setProjectImages(activeProject, reorderList(imgList, ii, ii - 1))}
+                                  >
+                                    ↑
+                                  </button>
+                                  <button
+                                    type="button"
+                                    title="Move down (lower priority)"
+                                    disabled={ii === imgList.length - 1}
+                                    onClick={() => setProjectImages(activeProject, reorderList(imgList, ii, ii + 1))}
+                                  >
+                                    ↓
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="is-del"
+                                    title="Remove image"
+                                    disabled={imgList.length <= 1}
+                                    onClick={() =>
+                                      setProjectImages(
+                                        activeProject,
+                                        imgList.filter((_, i) => i !== ii)
+                                      )
+                                    }
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 </div>
               )}
