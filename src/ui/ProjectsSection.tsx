@@ -139,14 +139,19 @@ export function ProjectsSection() {
     return () => cancelAnimationFrame(raf);
   }, []);
 
+  const galleryLimit = Math.max(
+    1,
+    Math.min(allProjects.length, Number(projectsUi.galleryCount) || GALLERY_3D_LIMIT)
+  );
+
   const filteredProjects = useMemo(() => {
     const base =
       activeCategory === 'All'
         ? allProjects
         : allProjects.filter((p) => p.categories.includes(activeCategory));
     const list = base.length > 0 ? base : allProjects;
-    return list.slice(0, GALLERY_3D_LIMIT);
-  }, [activeCategory, allProjects]);
+    return list.slice(0, galleryLimit);
+  }, [activeCategory, allProjects, galleryLimit]);
 
   const total = filteredProjects.length;
   const safeActiveIndex = total > 0 ? Math.min(total - 1, Math.max(0, activeIndex)) : 0;

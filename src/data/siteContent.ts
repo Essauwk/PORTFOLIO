@@ -86,6 +86,8 @@ export interface SiteContent {
     rankedLabel: string;
     rankedSub: string;
     exploreCta: string;
+    /** How many top projects appear inside the 3D scroll gallery (the rest appear in Explore All) */
+    galleryCount: number;
   };
   clients: {
     eyebrow: string;
@@ -233,6 +235,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     rankedLabel: 'Ranked #1',
     rankedSub: 'MediLearn Project',
     exploreCta: 'EXPLORE ALL PROJECTS',
+    galleryCount: 8,
   },
   clients: {
     eyebrow: 'TRUSTED BY LEADING BRANDS',
@@ -389,7 +392,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   },
 };
 
-const STORAGE_KEY = 'me_portfolio_cms_v1';
+const STORAGE_KEY = 'me_portfolio_cms_v2';
 const CMS_EVENT = 'me-portfolio-cms-updated';
 
 function deepMerge<T>(base: T, patch: unknown): T {

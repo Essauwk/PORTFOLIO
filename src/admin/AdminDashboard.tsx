@@ -303,9 +303,45 @@ export function AdminDashboard() {
                     + Add Project
                   </button>
                 </div>
-                <p className="adm-hint">
-                  Top 8 projects (#01–#08) appear in the 3D Gallery. Use ↑ / ↓ to reorder.
-                </p>
+                <div className="adm-gallery-count-box">
+                  <div className="adm-gallery-count-top">
+                    <span>3D Gallery Projects Count</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={Math.max(1, content.projects.length)}
+                      className="adm-input adm-input--num"
+                      value={content.projectsUi.galleryCount ?? 8}
+                      onChange={(e) => {
+                        const n = Math.max(1, Math.min(content.projects.length, parseInt(e.target.value, 10) || 1));
+                        update((prev) => ({
+                          ...prev,
+                          projectsUi: { ...prev.projectsUi, galleryCount: n },
+                        }));
+                      }}
+                    />
+                  </div>
+                  <div className="adm-gallery-presets">
+                    {[4, 6, 8, 12, 16].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        className={`adm-chip ${(content.projectsUi.galleryCount ?? 8) === preset ? 'is-on' : ''}`}
+                        onClick={() =>
+                          update((prev) => ({
+                            ...prev,
+                            projectsUi: { ...prev.projectsUi, galleryCount: Math.min(preset, prev.projects.length) },
+                          }))
+                        }
+                      >
+                        {preset}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="adm-hint">
+                    Top {content.projectsUi.galleryCount ?? 8} projects (#01–#{String(content.projectsUi.galleryCount ?? 8).padStart(2, '0')}) appear in the 3D Gallery. Remaining {Math.max(0, content.projects.length - (content.projectsUi.galleryCount ?? 8))} appear in Explore All.
+                  </p>
+                </div>
                 <div className="adm-proj-items">
                   {filteredProjects.map((p, idx) => (
                     <div
@@ -319,7 +355,7 @@ export function AdminDashboard() {
                           #{p.num} · {p.title}
                         </strong>
                         <span>
-                          {p.engine} · {p.year} {idx < 8 && !projSearch ? '· 3D Gallery' : ''}
+                          {p.engine} · {p.year} {idx < (content.projectsUi.galleryCount ?? 8) && !projSearch ? '· 3D Gallery' : ''}
                         </span>
                       </div>
                       <div className="adm-proj-item__ops" onClick={(e) => e.stopPropagation()}>

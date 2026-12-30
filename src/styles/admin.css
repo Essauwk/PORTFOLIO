@@ -500,6 +500,38 @@
   gap: 8px;
 }
 
+.adm-gallery-count-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(28, 230, 255, 0.06);
+  border: 1px solid rgba(28, 230, 255, 0.24);
+}
+
+.adm-gallery-count-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #e8f4ff;
+}
+
+.adm-input--num {
+  width: 68px;
+  text-align: center;
+  padding: 5px 8px;
+}
+
+.adm-gallery-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 @media (max-width: 1040px) {
   .adm-layout,
   .adm-proj-grid,

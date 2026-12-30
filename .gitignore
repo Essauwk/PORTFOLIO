@@ -5,6 +5,7 @@ dist/
 
 # Archived unused source & reference assets (kept locally only)
 unused/
+my projects/
 
 # Environment & local secrets
 .env
